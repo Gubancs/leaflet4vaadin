@@ -66,7 +66,7 @@ public interface LayerPopupFunctions extends ExecutableFunctions {
      * Opens the bound popup
      */
     default void openPopup() {
-        executeJs("closePopup");
+        executeJs("openPopup");
     }
 
     /**
@@ -76,7 +76,7 @@ public interface LayerPopupFunctions extends ExecutableFunctions {
      * @param latLng the popup location
      */
     default void openPopup(LatLng latLng) {
-        executeJs("closePopup", latLng);
+        executeJs("openPopup", latLng);
     }
 
     /**
