@@ -201,10 +201,10 @@ public class LatLngBounds implements BasicType {
             if (southWest == null) {
                 southWest = new LatLng(bounds.getSouth(), bounds.getWest());
             }
-            northEast.setLat(Math.max(northEast.getLat(), bounds.getSouthWest().getLat()));
-            northEast.setLng(Math.max(northEast.getLng(), bounds.getSouthWest().getLng()));
-            southWest.setLat(Math.min(southWest.getLat(), bounds.getNorthEast().getLat()));
-            southWest.setLng(Math.min(southWest.getLng(), bounds.getNorthEast().getLng()));
+            northEast.setLat(Math.max(northEast.getLat(), bounds.getNorthEast().getLat()));
+            northEast.setLng(Math.max(northEast.getLng(), bounds.getNorthEast().getLng()));
+            southWest.setLat(Math.min(southWest.getLat(), bounds.getSouthWest().getLat()));
+            southWest.setLng(Math.min(southWest.getLng(), bounds.getSouthWest().getLng()));
         }
     }
 
