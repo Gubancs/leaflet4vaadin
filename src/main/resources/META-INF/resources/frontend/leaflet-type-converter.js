@@ -216,7 +216,7 @@ export class LeafletTypeConverter {
    * Convert the given JsonObject to Leaflet LatLng
    */
   toLatLng(latLng) {
-    return latLng ? L.latLng(latLng.lat, latLng.lng, latLng.altitude) : latLng;
+    return latLng ? L.latLng(latLng.lat, latLng.lng, latLng.alt) : latLng;
   }
 
   /**

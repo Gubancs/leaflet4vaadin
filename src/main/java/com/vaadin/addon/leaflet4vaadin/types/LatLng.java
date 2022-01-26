@@ -25,9 +25,20 @@ package com.vaadin.addon.leaflet4vaadin.types;
  */
 public class LatLng implements BasicType {
     private static final long serialVersionUID = 8519525431224154852L;
+    /**
+     * Longitude in degrees
+     */
     private double lng;
+
+    /**
+     * Latitude in degrees
+     */
     private double lat;
-    private double altitude;
+
+    /**
+     * Altitude in meters (optional)
+     */
+    private double alt;
 
     public LatLng() {
     }
@@ -37,9 +48,9 @@ public class LatLng implements BasicType {
         this.lng = lng;
     }
 
-    public LatLng(double lat, double lng, double altitude) {
+    public LatLng(double lat, double lng, double alt) {
         this(lat, lng);
-        this.altitude = altitude;
+        this.alt = alt;
     }
 
     public Double getLng() {
@@ -58,12 +69,32 @@ public class LatLng implements BasicType {
         this.lat = lat;
     }
 
+    /**
+     * Please use the getAlt() method instead of this
+     */
+    @Deprecated
     public double getAltitude() {
-        return altitude;
+        return alt;
     }
 
+    /**
+     * Please use the setAlt(double alt) method instead of this
+     * 
+     * @param altitude
+     */
+    @Deprecated
     public void setAltitude(double altitude) {
-        this.altitude = altitude;
+        this.alt = altitude;
+    }
+
+    @Deprecated
+    public double getAlt() {
+        return alt;
+    }
+
+    @Deprecated
+    public void setAlt(double altitude) {
+        this.alt = altitude;
     }
 
     @Override
@@ -75,8 +106,8 @@ public class LatLng implements BasicType {
         return new LatLng(lat, lng);
     }
 
-    public static LatLng latlng(double lat, double lng, double altitude) {
-        return new LatLng(lat, lng, altitude);
+    public static LatLng latlng(double lat, double lng, double alt) {
+        return new LatLng(lat, lng, alt);
     }
 
 }
