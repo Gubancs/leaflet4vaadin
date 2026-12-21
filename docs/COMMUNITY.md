@@ -1,8 +1,8 @@
 # Community feedback for 1.0
 
-Review snapshot, 21 December 2026. The review covered [16 open and 15 closed issues](https://github.com/Gubancs/leaflet4vaadin/issues?q=is%3Aissue), related pull requests, the [playground tracker](https://github.com/Gubancs/leaflet4vaadin-demo/issues) and 47 posts in the [Vaadin Directory discussion](https://vaadin.com/directory/component/leaflet4vaadin). This document records implementation and test status. It does not close any public report.
+Review snapshot, 21 December 2026. The review covered [16 open and 15 closed issues](https://github.com/Gubancs/leaflet4vaadin/issues?q=is%3Aissue), related pull requests, the [playground tracker](https://github.com/Gubancs/leaflet4vaadin-demo/issues) and 47 posts in the [Vaadin Directory discussion](https://vaadin.com/directory/component/leaflet4vaadin). This document records implementation and test status. See the linked reports for their current status.
 
-## Open add-on reports
+## Add-on reports reviewed
 
 | Report | Change in this branch | Verification or remaining work |
 | --- | --- | --- |
@@ -13,10 +13,10 @@ Review snapshot, 21 December 2026. The review covered [16 open and 15 closed iss
 | [#31](https://github.com/Gubancs/leaflet4vaadin/issues/31) | Read and write `alt` and preserve altitude when a pin is dragged. | Coordinate serialization and drag regression tests. |
 | [#30](https://github.com/Gubancs/leaflet4vaadin/issues/30), [#24](https://github.com/Gubancs/leaflet4vaadin/issues/24) | Isolated the stacking context on the map host. The playground uses a native modal dialog. | CSS packaging checked. Validate the original mobile menu and Vaadin Dialog cases on devices. |
 | [#29](https://github.com/Gubancs/leaflet4vaadin/issues/29), [#19](https://github.com/Gubancs/leaflet4vaadin/issues/19) | Default markers use styled elements. Use an application-relative or HTTPS `Icon` for custom PNG and SVG. | Default pins rendered. Java tests cover custom marker and GeoJSON image configuration. |
-| [#26](https://github.com/Gubancs/leaflet4vaadin/issues/26) | Listen to `CONTEXT_MENU` with coordinates and the originating layer. | The application supplies the menu. A dedicated context menu plugin remains optional. |
+| [#26](https://github.com/Gubancs/leaflet4vaadin/issues/26) | Listen to `CONTEXT_MENU` with coordinates and the originating layer. | Register menu commands with `addContextAction`. The client sends an action ID and coordinates. Java rejects removed IDs and stale views. |
 | [#25](https://github.com/Gubancs/leaflet4vaadin/issues/25) | `map.bindPopup(marker, component)` keeps the component attached to Flow until unbound or removed. | Java ownership and DOM open, close and Escape tested separately. Verify a server-side action in a live browser. |
 | [#22](https://github.com/Gubancs/leaflet4vaadin/issues/22) | Use typed `LAYER_ADD` and `LAYER_REMOVE` events. | Server origin, identity and duplicate registration cases tested. |
-| [#14](https://github.com/Gubancs/leaflet4vaadin/issues/14) | A `leaflet-ready` listener can attach drawing controls to the local Leaflet instance. | No bundled Leaflet.draw editor or Java drawing API. |
+| [#14](https://github.com/Gubancs/leaflet4vaadin/issues/14) | A `leaflet-ready` listener can attach drawing controls to the local Leaflet instance. | The built-in line and polygon editor returns validated vertices, distances and GeoJSON via `onDrawing`. |
 | [#8](https://github.com/Gubancs/leaflet4vaadin/issues/8) | Standard Leaflet interactions and a touch-enabled WebKit test for marker taps and pin creation. | A physical iPhone or iPad test is still needed. |
 
 ## Previously closed reports and pull requests
@@ -47,4 +47,4 @@ The demo tracker had no reported issues at review time. Its earlier [dependency 
 
 ## Reproduce the checks
 
-Run `mvn clean verify -Pdirectory` and `python3 scripts/check-directory.py` in the add-on. The Java suites are `CommunityRegressionTest`, `GeometryTest`, `KmzLayerTest`, `LayerTest` and `LeafletMapTest`. See the [demo repository](https://github.com/Gubancs/leaflet4vaadin-demo) for the Java-generated DOM fixture and production browser checks. Run those checks against the same add-on revision before marking device or bundling reports resolved.
+Run `mvn clean verify -Pdirectory` and `python3 scripts/check-directory.py` in the add-on. The Java suites include `MapToolsTest`, `CommunityRegressionTest`, `GeometryTest`, `KmzLayerTest`, `LayerTest` and `LeafletMapTest`. See the [demo repository](https://github.com/Gubancs/leaflet4vaadin-demo) for the Java-generated DOM fixture and production browser checks. Run those checks against the same add-on revision before marking device or bundling reports resolved.

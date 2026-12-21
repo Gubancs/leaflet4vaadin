@@ -25,6 +25,7 @@ with ZipFile(root / 'target' / f'{base}-directory.zip') as archive:
     with ZipFile(BytesIO(archive.read(f'{base}.jar'))) as jar:
         for path in ['com/vaadin/addon/leaflet4vaadin/LeafletMap.class',
                      'META-INF/resources/frontend/leaflet4vaadin/leaflet-map.js',
+                     'META-INF/resources/frontend/leaflet4vaadin/map-tools.js',
                      'META-INF/resources/frontend/leaflet4vaadin/leaflet-map.css',
                      f'META-INF/maven/com.vaadin/{artifact}/pom.xml']:
             if not jar.read(path):

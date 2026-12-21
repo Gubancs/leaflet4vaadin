@@ -30,3 +30,19 @@ leaflet-map [data-l4v-close] {
   position: absolute; right: 2px; top: 2px; width: 30px; height: 30px;
   font-size: 19px; color: inherit; background: transparent; border: 0; cursor: pointer;
 }
+leaflet-map :is(.l4v-tools,.l4v-actions) {
+  padding: 5px; background: var(--l4v-surface, white); color: var(--l4v-ink, #153d37);
+  border-radius: 10px; box-shadow: 0 2px 9px #102f3730; font: 550 13px/1.35 system-ui;
+}
+leaflet-map .l4v-actions { position:absolute; z-index:1050; max-width:90%; max-height:80%; overflow:auto; }
+leaflet-map :is(.l4v-tools,.l4v-actions) button {
+  background:transparent; color:inherit; border:0; border-radius:6px; cursor:pointer;
+  font:inherit; text-align:left; min-height:34px; padding:6px 9px; overflow-wrap:anywhere;
+}
+leaflet-map :is(.l4v-tools,.l4v-actions) button:hover {background:#27ae8d29}
+leaflet-map .l4v-tools button:disabled {opacity:.45;cursor:default}
+leaflet-map .l4v-tools input {background:transparent;color:inherit;width:164px;padding:7px;border:0;font:inherit}
+leaflet-map .l4v-results {max-width:180px;max-height:142px;overflow:auto}
+leaflet-map :is(.l4v-results,.l4v-actions) button {display:block;width:100%}
+leaflet-map .l4v-tools output {padding:4px 8px; font-size:12px}
+leaflet-map .l4v-vertex {background:#00775b;border:3px solid white;box-sizing:border-box;border-radius:50%;box-shadow:0 1px 5px #003d32a8}

@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { createMapTools } from './map-tools.js';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
@@ -64,6 +65,9 @@ const factories = {
 };
 
 class LeafletMapElement extends HTMLElement {
+  #tools;
+  #options;
+  #activeOptions;
   #config;
   #labels;
   #view;
@@ -87,6 +91,7 @@ class LeafletMapElement extends HTMLElement {
     if (event.key === 'Escape' || event.target.closest?.('[data-l4v-close]')) this.hidePopup();
   };
 
+  set mapTools(value) { this.#options = JSON.parse(value); this.#schedule(); }
   set mapConfig(value) { this.#config = JSON.parse(value); this.#schedule(); }
   set mapLabels(value) { this.#labels = JSON.parse(value); this.#labelControls(); }
   set mapView(value) { this.#view = JSON.parse(value); this.#schedule(); }
@@ -95,7 +100,7 @@ class LeafletMapElement extends HTMLElement {
 
   connectedCallback() {
     // Flow can set properties before a lazy-loaded custom element is defined.
-    for (const key of ['mapConfig', 'mapLabels', 'mapView', 'mapLayers', 'baseTiles']) {
+    for (const key of ['mapTools', 'mapConfig', 'mapLabels', 'mapView', 'mapLayers', 'baseTiles']) {
       if (Object.hasOwn(this, key)) {
         const value = this[key];
         delete this[key];
@@ -122,6 +127,8 @@ class LeafletMapElement extends HTMLElement {
     this.#ready = false;
     this.#hideCard();
     const host = this.#map?.getContainer();
+    this.#tools?.remove();
+    this.#tools = this.#activeOptions = undefined;
     this.#map?.remove().off();
     host?.remove();
     this.#map = this.#control = this.#base = undefined;
@@ -198,6 +205,7 @@ class LeafletMapElement extends HTMLElement {
 
   #send(type, id, point) {
     if (!this.isConnected || !this.#ready) return;
+    if (type === 'CLICK' && this.#tools?.drawing()) return;
     const {lat, lng} = point ?? this.#map.getCenter();
     const zoom = this.#map.getZoom();
     this.dispatchEvent(new CustomEvent('leaflet-event', {bubbles: true, detail: {type, id, lat, lng, zoom}}));
@@ -270,6 +278,14 @@ class LeafletMapElement extends HTMLElement {
       this.#activeTiles = this.#tiles;
     }
     if (this.#scene !== this.#activeScene) this.#syncLayers();
+    if (this.#activeOptions !== this.#options) {
+      this.#tools?.remove();
+      this.#tools = undefined;
+      const opts = this.#activeOptions = this.#options;
+      if (opts && (opts.search || opts.draw || Object.keys(opts.actions).length)) {
+        this.#tools = createMapTools(L, map, this, opts, this.#lookup, () => this.#activeView.revision);
+      }
+    }
     if (!this.#ready) {
       this.#ready = true;
       this.#send('READY', null);

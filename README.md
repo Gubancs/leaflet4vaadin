@@ -2,11 +2,28 @@
 
 Build interactive maps in Java with [Vaadin Flow](https://vaadin.com/docs/latest/) and [Leaflet](https://leafletjs.com/). Put a Vaadin component inside a marker popup, react to a drag on the server, or plot a GeoJSON boundary next to thousands of clustered points.
 
-[Vaadin Directory](https://vaadin.com/directory/component/leaflet4vaadin) · [Playground source](https://github.com/Gubancs/leaflet4vaadin-demo) · [Migration from 0.5](docs/MIGRATION.md) · [Community requests](docs/COMMUNITY.md) · [Report a bug](https://github.com/Gubancs/leaflet4vaadin/issues/new/choose)
+[Sponsor](https://gaborkokeny.com/leaflet4vaadin/#sponsor) · [Release notes](https://gaborkokeny.com/leaflet4vaadin/#release-notes) · [Vaadin Directory](https://vaadin.com/directory/component/leaflet4vaadin) · [Playground source](https://github.com/Gubancs/leaflet4vaadin-demo) · [Migration from 0.5](docs/MIGRATION.md) · [Community requests](docs/COMMUNITY.md) · [Report a bug](https://github.com/Gubancs/leaflet4vaadin/issues/new/choose)
 
 ![Five numbered stops on a walking route along the Danube in Budapest](docs/gallery/route.jpg)
 
 **1.0.0 is a release candidate in this branch.** The current public artifact is listed in the Directory. Try the [interactive examples](https://gaborkokeny.com/leaflet4vaadin/#examples) and download a complete Java view for each map.
+
+## Search, edit and measure
+
+Enable the controls independently. Search matches visible marker titles locally. A long press or right-click opens your registered actions. Choose Line or Polygon, place points, finish and drag a handle to edit. The editor keeps one sketch of up to 512 vertices. Persist the result in your own listener if it should survive a reload.
+
+```java
+map.setMarkerSearch(true);
+map.addContextAction("Centre here", event -> map.panTo(event.getLatLng()));
+map.setDrawingEnabled(true);
+map.onDrawing(event -> {
+    var drawing = event.getDrawing();
+    String geometry = drawing.toGeoJson();
+    double metres = drawing.length();
+});
+```
+
+A clear event returns an empty geometry collection. Treat coordinates as user input and check application-specific boundaries and permissions before saving. These controls use the Leaflet API directly.
 
 ## Try it locally
 

@@ -44,6 +44,11 @@ public final class LeafletMap extends Component implements HasSize, HasStyle {
     private int zoom;
     private long revision;
     private boolean ready;
+    private boolean markerSearch;
+    private boolean drawingEnabled;
+    private long nextAction;
+    private final Map<String, ComponentEventListener<MapEvent>> actions = new LinkedHashMap<>();
+    private final Map<String, String> actionNames = new LinkedHashMap<>();
     private LeafletI18n labels;
 
     public LeafletMap() { this(new DefaultMapOptions()); }
@@ -228,6 +233,64 @@ public final class LeafletMap extends Component implements HasSize, HasStyle {
         requireLayer(layer);
         getElement().callJsFunction("showPopup", layer.getUuid());
     }
+
+    /** Filter visible marker titles locally without sending search terms to a server. */
+    public void setMarkerSearch(boolean enabled) {
+        markerSearch = enabled;
+        syncTools();
+    }
+
+    /** Enable a single editable line or polygon. Disabling the editor removes its sketch. */
+    public void setDrawingEnabled(boolean enabled) {
+        drawingEnabled = enabled;
+        syncTools();
+    }
+
+    public Registration onDrawing(ComponentEventListener<DrawingEvent> listener) {
+        return addListener(DrawingEvent.class, listener);
+    }
+
+    /** Register a right-click action. Removing the registration also removes the menu item. */
+    public Registration addContextAction(String label, ComponentEventListener<MapEvent> action) {
+        if (label.isBlank() || label.length() > 100) throw new IllegalArgumentException("Invalid menu label");
+        String key = Long.toString(++nextAction);
+        actions.put(key, Objects.requireNonNull(action));
+        actionNames.put(key, label);
+        syncTools();
+        return () -> {
+            actions.remove(key);
+            actionNames.remove(key);
+            syncTools();
+        };
+    }
+
+    private void syncTools() {
+        property("mapTools", Map.of("search", markerSearch, "draw", drawingEnabled,
+                "limit", Drawing.LIMIT, "actions", actionNames));
+    }
+
+    @ClientCallable
+    public void reportDrawing(String kind, String coordinates, double viewRevision) {
+        if (!drawingEnabled || revision != viewRevision) return;
+        var drawing = Drawing.parse(kind, coordinates);
+        if (drawing != null) fireEvent(new DrawingEvent(this, drawing));
+    }
+
+    @ClientCallable
+    public void runContextAction(String key, String id, double lat, double lng, double viewRevision) {
+        var action = actions.get(key);
+        if (action == null || revision != viewRevision || id == null) return;
+        Layer layer = index.get(id);
+        if (!id.isEmpty() && layer == null) return;
+        LatLng location;
+        try {
+            location = new LatLng(lat, lng);
+        } catch (IllegalArgumentException invalid) {
+            return;
+        }
+        action.onComponentEvent(new MapEvent(this, MapEvent.Type.CONTEXT_MENU, location, layer, zoom));
+    }
+
 
     public Registration on(MapEvent.Type type, ComponentEventListener<MapEvent> listener) {
         Objects.requireNonNull(listener);
