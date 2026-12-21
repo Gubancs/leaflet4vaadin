@@ -5,7 +5,7 @@ This is a breaking rewrite. Existing applications should migrate one view at a t
 ## Upgrade in a small view first
 
 1. Upgrade the host using the [Vaadin migration guide](https://vaadin.com/docs/latest/upgrading). Start a Vaadin 25 project on JDK 21 or later.
-2. Install the candidate locally as described in the [README](../README.md). Change the Maven dependency version. Keep the existing `com.vaadin:leaflet4vaadin` coordinates.
+2. Use the [Vaadin add-ons repository](../README.md#try-it-locally) and set the Maven dependency version to `1.0.0`. Keep the existing `com.vaadin:leaflet4vaadin` coordinates.
 3. Remove old Leaflet-specific Polymer imports and manual plugin scripts. The add-on supplies its ES module, styles and npm declarations. Rebuild the production frontend.
 4. Set an explicit base layer and height. Application-relative paths such as `./images/pin.png` work under a context path. Avoid hard-coded paths to files inside `node_modules`.
 5. Exercise navigation away and back, hidden tabs, dialogs, mobile taps, popup actions and production bundling before switching the rest of the views.

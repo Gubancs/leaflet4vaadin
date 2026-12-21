@@ -10,7 +10,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-374c5b)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/♡_Sponsor-Leaflet4Vaadin-b63a61)](https://leaflet4vaadin.gaborkokeny.com/#sponsor)
 
-[**Live maps**](https://leaflet4vaadin.gaborkokeny.com/) · [Quickstart](#try-it-locally) · [Release notes](https://leaflet4vaadin.gaborkokeny.com/#release-notes) · [Migration guide](docs/MIGRATION.md) · [Vaadin Directory](https://vaadin.com/directory/component/leaflet4vaadin)
+[**Open Vaadin demo**](https://leaflet4vaadin.gaborkokeny.com/playground) · [**Drawing editor**](https://leaflet4vaadin.gaborkokeny.com/editor) · [Java examples](https://leaflet4vaadin.gaborkokeny.com/) · [Quickstart](#try-it-locally) · [Release notes](https://leaflet4vaadin.gaborkokeny.com/#release-notes) · [Migration guide](docs/MIGRATION.md) · [Vaadin Directory](https://vaadin.com/directory/component/leaflet4vaadin)
 
 </div>
 
@@ -31,7 +31,7 @@ Each map includes a short snippet and a complete Java view you can copy or downl
 | [Map tools](https://leaflet4vaadin.gaborkokeny.com/#tools) | Search for Castle, draw a polygon and edit its perimeter. | `onDrawing`, `addContextAction` |
 | [Heatmap](https://leaflet4vaadin.gaborkokeny.com/#heat) | See how the same observations form hotspots. | `HeatLayer` |
 
-> **1.0.0 preview** · The Java API has breaking changes. Follow the [0.5 migration steps](docs/MIGRATION.md) and check the [Directory listing](https://vaadin.com/directory/component/leaflet4vaadin) for published artifacts.
+> [**1.0.0**](https://github.com/Gubancs/leaflet4vaadin/releases/tag/v1.0.0) · The Java API has breaking changes. Follow the [0.5 migration steps](docs/MIGRATION.md) and check the [Directory listing](https://vaadin.com/directory/component/leaflet4vaadin) for published artifacts.
 
 ## New in 1.0
 
@@ -45,14 +45,7 @@ Each map includes a short snippet and a complete Java view you can copy or downl
 
 ## Try it locally
 
-Use JDK 21, Maven 3.9+ and Node.js 26 for the default build. Install the candidate from this checkout until it is published.
-
-```sh
-mvn clean install -Pdirectory
-python3 scripts/check-directory.py
-```
-
-Add the repository and dependency to an existing Flow application that manages Vaadin with its own BOM.
+Use JDK 21, Maven 3.9+ and Node.js 26 for the Vaadin 25 demo. Merge the following repository and dependency into your application’s POM. Keep your existing Vaadin BOM. The [published POM](https://maven.vaadin.com/vaadin-addons/com/vaadin/leaflet4vaadin/1.0.0/leaflet4vaadin-1.0.0.pom) is available in the Vaadin add-ons repository.
 
 ```xml
 <repositories>
@@ -70,6 +63,8 @@ Add the repository and dependency to an existing Flow application that manages V
   </dependency>
 </dependencies>
 ```
+
+For a ready-to-run example, download the JAR from the [playground release](https://github.com/Gubancs/leaflet4vaadin-demo/releases/latest), run it with Java 21 and visit [the local playground](http://localhost:8080/playground).
 
 ## A map in one view
 
@@ -173,7 +168,7 @@ Use a cached ArcGIS MapServer with a Web Mercator tiling scheme. The helper supp
 | ![Castle Hill with a sample district and three circular areas](docs/gallery/geojson.jpg) | ![Heatmap of sample data in night mode](docs/gallery/heat.jpg) |
 | ![Draggable markers on the Danube](docs/gallery/markers.jpg) | ![Groups of nearby markers](docs/gallery/clusters.jpg) |
 
-The gallery shows illustrated map exports from the playground.
+The gallery shows illustrated map exports from the playground. [Download the desktop and mobile screenshots](https://github.com/Gubancs/leaflet4vaadin-demo/releases/download/v1.0.0/gallery.zip) from the production browser tests.
 
 ## Compatibility and checks
 
@@ -186,6 +181,13 @@ The gallery shows illustrated map exports from the playground.
 The matrix lists build targets. Check the [workflow results](https://github.com/Gubancs/leaflet4vaadin/actions) before relying on a given combination. The add-on compiles to Java 17 bytecode. The host application's Vaadin version determines its runtime requirements.
 
 `mvn clean verify` runs JUnit and enforces 90% line and 80% branch coverage on the add-on's Java code. Open `target/site/jacoco/index.html` for details. Use `-Dvaadin.version=24.4.13 -Dservlet.version=6.0.0` for a 24.x build. Production browser checks and screenshot capture live in the [demo repository](https://github.com/Gubancs/leaflet4vaadin-demo).
+
+To build the add-on locally and check the publishable ZIP, run these commands from the add-on checkout.
+
+```sh
+mvn clean install -Pdirectory
+python3 scripts/check-directory.py
+```
 
 ## Contributing and sponsorship
 

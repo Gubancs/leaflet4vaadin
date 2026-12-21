@@ -1,4 +1,4 @@
-# Vaadin Directory publication draft
+# Vaadin Directory publication
 
 ## Leaflet4Vaadin
 
@@ -47,7 +47,9 @@ add(map);
 | Artifact | `com.vaadin:leaflet4vaadin:1.0.0` |
 | Source | https://github.com/Gubancs/leaflet4vaadin |
 | Examples | https://github.com/Gubancs/leaflet4vaadin-demo |
-| Playground | https://leaflet4vaadin.gaborkokeny.com/ |
+| Playground | https://leaflet4vaadin.gaborkokeny.com/playground |
+| Drawing editor | https://leaflet4vaadin.gaborkokeny.com/editor |
+| Release notes | https://leaflet4vaadin.gaborkokeny.com/#release-notes |
 | Migration guide | https://github.com/Gubancs/leaflet4vaadin/blob/master/docs/MIGRATION.md |
 | Bug reports | https://github.com/Gubancs/leaflet4vaadin/issues |
 | Tags | leaflet, maps, GIS, GeoJSON, WMS, marker clustering, heatmap, Flow |
