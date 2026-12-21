@@ -1,0 +1,32 @@
+leaflet-map { display: block; position: relative; isolation: isolate; min-width: 0; }
+leaflet-map .l4v-surface { width: 100%; height: 100%; font: inherit; background: var(--l4v-background, #e8eef4); }
+leaflet-map .l4v-pin { background: transparent; border: 0; }
+leaflet-map .l4v-pin span {
+  display: grid; place-items: center; box-sizing: border-box; height: 100%; border: 3px solid white;
+  border-radius: 50%; color: white; font: bold 13px/1 system-ui; box-shadow: 0 2px 6px #13274b52;
+  transition: transform 160ms ease;
+}
+leaflet-map .l4v-pin span:empty::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: white; }
+leaflet-map .l4v-pin:hover span, leaflet-map .l4v-pin:focus-visible span { transform: scale(1.16); }
+leaflet-map .l4v-fullscreen { background: white; border: 0; cursor: pointer; font-size: 19px; width: 32px; height: 32px; }
+leaflet-map .leaflet-popup-content, leaflet-map .leaflet-tooltip { white-space: pre-line; font: 500 14px/1.45 system-ui; }
+@media (prefers-reduced-motion: reduce) { leaflet-map .l4v-pin span { transition: none; } }
+[theme~="dark"] leaflet-map, leaflet-map[theme~="dark"] {
+  --l4v-surface: #162937; --l4v-ink: #edf5fd; --l4v-background: #172b3b;
+}
+leaflet-map :is(.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-tooltip,.leaflet-control-layers,
+    .leaflet-bar a,.l4v-fullscreen) {
+  color: var(--l4v-ink, #192e3d); background-color: var(--l4v-surface, white);
+}
+leaflet-map { overflow: hidden; }
+leaflet-map > [data-popup-for] {
+  display: none; position: absolute; z-index: 1100; padding: 18px 34px 18px 18px;
+  background: var(--l4v-surface, white); color: var(--l4v-ink, #192e3d); border-radius: 12px;
+  box-shadow: 0 3px 14px #08213838; max-width: calc(100% - 12px); box-sizing: border-box;
+  overflow: auto; max-height: 85%;
+}
+leaflet-map > [data-popup-for][data-open] { display: block; }
+leaflet-map [data-l4v-close] {
+  position: absolute; right: 2px; top: 2px; width: 30px; height: 30px;
+  font-size: 19px; color: inherit; background: transparent; border: 0; cursor: pointer;
+}

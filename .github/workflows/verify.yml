@@ -1,0 +1,46 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {vaadin: '24.4.13', java: '17', servlet: '6.0.0'}
+          - {vaadin: '24.10.0', java: '17', servlet: '6.0.0'}
+          - {vaadin: '25.4.0', java: '21', servlet: '6.1.0'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: node --check src/main/resources/META-INF/resources/frontend/leaflet4vaadin/leaflet-map.js
+      - run: mvn -B -ntp clean verify -Pdirectory -Dvaadin.version=${{ matrix.vaadin }} -Dservlet.version=${{ matrix.servlet }}
+      - run: python3 scripts/check-directory.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-${{ matrix.vaadin }}
+          path: |
+            target/site/jacoco
+            target/surefire-reports
+      - uses: actions/upload-artifact@v4
+        if: matrix.vaadin == '25.4.0'
+        with:
+          name: vaadin-directory
+          path: |
+            target/*-directory.zip
+            target/*.jar
+            docs/gallery
+            docs/DIRECTORY.md

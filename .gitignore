@@ -1,21 +1,9 @@
-# Maven files
 target/
-
-# Visual Studio Code
-.vscode
-
-# Eclipse files
-.project
-.settings
-.classpath
-
-# IntelliJ IDEA files
+node_modules/
 .idea/
+.vscode/
+.classpath
+.project
+.settings/
 *.iml
-
-# generated/updated by the flow-maven-plugin
-node_modules
-package*.json
-webpack.config.js
-webpack.generated.js
-pnpm-lock.yaml
+.DS_Store

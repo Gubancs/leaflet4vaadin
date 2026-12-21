@@ -1,96 +1,100 @@
-Nowadays I'm very busy, unfortunately, I have no enough time to enhance this awesome Vaadin add-on. But its source code is available on GitHub so you can contribute if you have a feature request. Currently, this addon may have a lot of bugs so I don't recommend using this in a production environment. Of course, if you create a pull request on GitHub I will merge and release it if you want. Thank you for your understanding.
+# Leaflet4Vaadin
 
+Build interactive maps in Java with [Vaadin Flow](https://vaadin.com/docs/latest/) and [Leaflet](https://leafletjs.com/). Put a Vaadin component inside a marker popup, react to a drag on the server, or plot a GeoJSON boundary next to thousands of clustered points.
 
-![Java CI with Maven](https://github.com/Gubancs/leaflet4vaadin/workflows/Java%20CI%20with%20Maven/badge.svg)
-![Vaadin Directory](https://github.com/Gubancs/leaflet4vaadin/workflows/Vaadin%20Directory/badge.svg)
+[Vaadin Directory](https://vaadin.com/directory/component/leaflet4vaadin) · [Playground source](https://github.com/Gubancs/leaflet4vaadin-demo) · [Migration from 0.5](docs/MIGRATION.md) · [Community requests](docs/COMMUNITY.md) · [Report a bug](https://github.com/Gubancs/leaflet4vaadin/issues/new/choose)
 
-[![Published on vaadin.com/directory](https://img.shields.io/badge/Vaadin%20Directory-published-blue.svg?colorB=00b4f0)](https://vaadin.com/directory/component/leaflet4vaadin)
-[![Star on vaadin.com/directory](https://img.shields.io/vaadin-directory/star/leaflet4vaadin.svg)](https://vaadin.com/directory/component/leaflet4vaadin)
-[![Rating on vaadin.com/directory](https://img.shields.io/vaadin-directory/rating/leaflet4vaadin.svg)](https://vaadin.com/directory/component/leaflet4vaadin)
-[![Rating count on vaadin.com/directory](https://img.shields.io/vaadin-directory/rc/leaflet4vaadin.svg)](https://vaadin.com/directory/component/leaflet4vaadin)
-[![Latest version on vaadin.com/directory](https://img.shields.io/vaadin-directory/v/leaflet4vaadin.svg)](https://vaadin.com/directory/component/leaflet4vaadin)
-[![Latest release date on vaadin.com/directory](https://img.shields.io/vaadin-directory/rd/leaflet4vaadin.svg)](https://vaadin.com/directory/component/leaflet4vaadin)
-[![Code Quality Score](https://www.code-inspector.com/project/10683/score/svg)](https://vaadin.com/directory/component/leaflet4vaadin)
-[![Code Grade](https://www.code-inspector.com/project/10683/status/svg)](https://vaadin.com/directory/component/leaflet4vaadin)
+![Five numbered stops on a walking route along the Danube in Budapest](docs/gallery/route.jpg)
 
-# leaflet4vaadin
+**1.0.0 is a release candidate in this branch.** The current public artifact is listed in the Directory. The new playground's deployment address is [leaflet4vaadin.gaborkokeny.com](https://leaflet4vaadin.gaborkokeny.com/). Check its availability before linking it from an application.
 
-- FRAMEWORK SUPPORT: **Polymer 3.0+Vaadin platform 14+**
-- Leaflet: https://leafletjs.com/
-- Vaadin Add-on directory:
-https://vaadin.com/directory/component/leaflet4vaadin/
-- Live demo: https://leaflet4vaadin.herokuapp.com/
-- Source Code Example with Vaadin Flow V15: https://github.com/Gubancs/leaflet4vaadin-demo
-- Feel free to donate: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=8M9BEK428U6AW&source=url
+## Try it locally
 
-<img src="https://raw.githubusercontent.com/Gubancs/leaflet4vaadin/master/demo.png" alt="Lichess homepage" title="Lichess comes with light and dark theme, this screenshot shows both." />
+Use JDK 21, Maven 3.9+ and Node.js 26 for the default build. Install the candidate from this checkout until it is published.
 
-**Leaflet4Vaadin** provides a Java API for **Leaflet**, which is a popular map implementation, similar to Google Maps.  Leaflet is lightweight and shines on mobile devices. Also it has an extensive set of add-ons, of which many are available for Vaadin too.
-With this Vaadin add-on you can use LeafletJS with the server side Java you know best, and you can easily extend it or just implement your custom plugins and integrate them.
+```sh
+mvn clean install -Pdirectory
+python3 scripts/check-directory.py
+```
 
-## Core Features:
-- map configuration
-- interactive layers
-- map and layer events
-- markers
-- tooltip and popup binding
-- layer groups
-- vector layers
-- dark theme
-- map controls (zoom, layers, scale)
-- map state functions
-- tile layers
-- GeoJSON support
-- supports Leaflet plugins (eg.: fullscreen, heatmap, markercluster)
-
-
-## Future improvements
-- i18n support
-- leaflet draw integration
-- design and performance improvements
-- use Typescript on client-side instead of JS
-- supports parameters in custom events
-- selenium ui tests
-- more examples
-- bugfixes
-- documentation
-
-# Using with maven
+Add the repository and dependency to an existing Flow application that manages Vaadin with its own BOM.
 
 ```xml
-<dependency>
-   <groupId>com.vaadin</groupId>
-   <artifactId>leaflet4vaadin</artifactId>
-   <version>0.3.0-beta</version>
-</dependency>
+<repositories>
+  <repository>
+    <id>vaadin-addons</id>
+    <url>https://maven.vaadin.com/vaadin-addons</url>
+  </repository>
+</repositories>
 
-<repository>
-   <id>vaadin-addons</id>
-   <url>https://maven.vaadin.com/vaadin-addons</url>
-</repository>
+<dependencies>
+  <dependency>
+    <groupId>com.vaadin</groupId>
+    <artifactId>leaflet4vaadin</artifactId>
+    <version>1.0.0</version>
+  </dependency>
+</dependencies>
 ```
-Copy the above dependencies to your Maven pom.xml If you have any issues installing, please contact me.
 
-## Example usage
+## A map in one view
 
 ```java
-MapOptions options = new DefaultMapOptions();
-options.setCenter(new LatLng(47.070121823, 19.204101562500004));
-options.setZoom(7);
-LeafletMap leafletMap = new LeafletMap(options );
-leafletMap.setBaseUrl("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png");
-add(leafletMap);
+import com.vaadin.addon.leaflet4vaadin.LeafletMap;
+import com.vaadin.addon.leaflet4vaadin.layer.raster.TileLayer;
+import com.vaadin.addon.leaflet4vaadin.layer.ui.marker.Marker;
+import com.vaadin.addon.leaflet4vaadin.types.LatLng;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.router.Route;
+
+@Route("map")
+public class MapView extends Div {
+    public MapView() {
+        var parliament = new LatLng(47.5072, 19.0457);
+        var map = new LeafletMap();
+        map.setHeight("60vh");
+        map.setBaseUrl(TileLayer.OPEN_STREET_MAP);
+        map.setView(parliament, 15);
+
+        var pin = new Marker(parliament);
+        pin.setTitle("Parliament");
+        pin.setLabel("1");
+        pin.bindTooltip("Budapest", true, "landmark");
+        map.addLayer(pin);
+        map.bindPopup(pin, new Span("Hungarian Parliament Building"));
+        add(map);
+    }
+}
 ```
 
-## Development instructions
+No base tiles are requested until you choose a provider. The example uses the public OpenStreetMap tile service. Check the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/), keep attribution visible and choose a suitable provider for your traffic. For an offline background use an `ImageOverlay` with a local asset.
 
-Starting the test/demo server:
-1. Run `mvn jetty:run`.
-2. Open http://localhost:8080 in the browser.
+## Work with layer data
 
+- Add layers together with `map.addLayers(...)`. After editing attached layers, call `map.refresh()` once. The browser keeps unchanged top-level Leaflet instances.
+- Use `map.onClick(event -> ...)` for map and layer clicks. Check `event.getLayer().isEmpty()` to listen only to the map background. `map.on(MapEvent.Type.DRAG_END, listener)` receives the updated marker position.
+- Store serializable business keys with `map.setLayerData(pin, key)`. These keys stay on the server. Always check application permissions before acting on a map event.
+- Display points, lines, circles, polygons with holes, multipolygons, rectangles, GeoJSON, KMZ placemarks, WMS and XYZ tiles. Add a `MarkerClusterGroup` or `HeatLayer` for dense datasets.
+- Use `map.setI18n(...)` for control labels. Change `--l4v-surface`, `--l4v-ink` and `--l4v-background` for your theme. Give the component a nonzero height.
 
-## Contact
+| GeoJSON and 220 m circles | 300 simulated observations |
+| --- | --- |
+| ![Castle Hill with a sample district and three circular areas](docs/gallery/geojson.jpg) | ![Heatmap of sample data in night mode](docs/gallery/heat.jpg) |
 
-Name: Gabor Kokeny
+The gallery shows illustrated map exports from the playground. [More markers](docs/gallery/markers.jpg) · [Clustering](docs/gallery/clusters.jpg)
 
-Email: kokeny19@gmail.com
+## Compatibility and checks
+
+| Target | Build |
+| --- | --- |
+| Vaadin 25.4.0, JDK 21 | Default verification and playground target |
+| Vaadin 24.10.0 and 24.4.13, JDK 17 | Additional add-on compilation and test jobs |
+| Leaflet 1.9.4 | Flow installs Leaflet, MarkerCluster 1.5.3 and Leaflet.heat 0.2.0 through npm |
+
+The matrix lists build targets. Check the [workflow results](https://github.com/Gubancs/leaflet4vaadin/actions) before relying on a given combination. The add-on compiles to Java 17 bytecode. The host application's Vaadin version determines its runtime requirements.
+
+`mvn clean verify` runs JUnit and enforces 90% line and 80% branch coverage on the add-on's Java code. Open `target/site/jacoco/index.html` for details. Use `-Dvaadin.version=24.4.13 -Dservlet.version=6.0.0` for a 24.x build. Production browser checks and screenshot capture live in the [demo repository](https://github.com/Gubancs/leaflet4vaadin-demo).
+
+## Project
+
+Maintained by Gábor Kökény. See [LICENSE](LICENSE) for code and documentation terms. Leaflet and its plugins retain their respective licenses. [Report an issue](https://github.com/Gubancs/leaflet4vaadin/issues) with a small reproducer, your Flow version and the browser and device you used.

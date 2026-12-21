@@ -1,180 +1,33 @@
-// Copyright 2020 Gabor Kokeny and contributors
-// 
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-// 
-//     http://www.apache.org/licenses/LICENSE-2.0
-// 
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
 package com.vaadin.addon.leaflet4vaadin.layer.ui.marker;
 
-import com.vaadin.addon.leaflet4vaadin.annotations.LeafletArgument;
-import com.vaadin.addon.leaflet4vaadin.layer.InteractiveLayer;
-import com.vaadin.addon.leaflet4vaadin.layer.events.supports.SupportsDragEvents;
 import com.vaadin.addon.leaflet4vaadin.types.Icon;
+import com.vaadin.addon.leaflet4vaadin.layer.Layer;
 import com.vaadin.addon.leaflet4vaadin.types.LatLng;
-import com.vaadin.addon.leaflet4vaadin.types.Point;
+import java.util.Objects;
 
-/**
- * L.Marker is used to display clickable/draggable icons on the map. Extends
- * InteractiveLayer.
- * 
- * @author <strong>Gabor Kokeny</strong> Email:
- *         <a href='mailto=kokeny19@gmail.com'>kokeny19@gmail.com</a>
- * 
- * @since 2020-02-06
- * @version 1.0
- */
-public class Marker extends InteractiveLayer implements SupportsDragEvents, MarkerFunctions {
+public final class Marker extends Layer {
+    private LatLng point;
+    private String title = "Marker";
+    private String color = "#006cfa";
+    private String label = "";
+    private boolean draggable;
+    private double opacity = 1;
 
-	private static final long serialVersionUID = 5997712572773708479L;
-	private Icon icon = Icon.DEFAULT_ICON;
-	@LeafletArgument
-	private LatLng latLng;
-	private String title = "";
-	private String alt = "";
-	private double opacity = 1.0;
-	private int zIndexOffset = 0;
-	private boolean keyboard = true;
-	private boolean draggable = false;
-	private boolean autoPan = false;
-	private Point autoPanPadding = Point.of(50, 50);
-	private boolean riseOnHover = false;
-	private int riseOffset = 250;
-	private int autoPanSpeed = 10;
+    private Icon icon;
 
-	public Marker() {
-		super();
-		setBubblingMouseEvents(false);
-		setPane("markerPane");
-	}
+    public void setIcon(Icon icon) { this.icon = icon; }
 
-	/**
-	 * Instantiates a Marker object given a geographical point and optionally an
-	 * options object.
-	 * 
-	 * @param latLng the geographical point
-	 */
-	public Marker(LatLng latLng) {
-		this();
-		this.latLng = latLng;
-	}
+    public Marker(LatLng point) {
+        super("marker");
+        setLatLng(point);
+    }
 
-	public LatLng getLatLng() {
-		return latLng;
-	}
-
-	@Override
-	public void setLatLng(LatLng latLng) {
-		MarkerFunctions.super.setLatLng(latLng);
-		this.latLng = latLng;
-	}
-
-	public String getTitle() {
-		return title;
-	}
-
-	public void setTitle(String title) {
-		this.title = title;
-	}
-
-	public double getOpacity() {
-		return opacity;
-	}
-
-	@Override
-	public void setOpacity(double opacity) {
-		MarkerFunctions.super.setOpacity(opacity);
-		this.opacity = opacity;
-	}
-
-	public Icon getIcon() {
-		return icon;
-	}
-
-	@Override
-	public void setIcon(Icon icon) {
-		MarkerFunctions.super.setIcon(icon);
-		this.icon = icon;
-	}
-
-	public boolean isDraggable() {
-		return draggable;
-	}
-
-	public void setDraggable(boolean draggable) {
-		this.draggable = draggable;
-	}
-
-	public boolean isAutoPan() {
-		return autoPan;
-	}
-
-	public void setAutoPan(boolean autoPan) {
-		this.autoPan = autoPan;
-	}
-
-	public int getAutoPanSpeed() {
-		return autoPanSpeed;
-	}
-
-	public void setAutoPanSpeed(int autoPanSpeed) {
-		this.autoPanSpeed = autoPanSpeed;
-	}
-
-	public boolean isKeyboard() {
-		return keyboard;
-	}
-
-	public void setKeyboard(boolean keyboard) {
-		this.keyboard = keyboard;
-	}
-
-	public int getZIndexOffset() {
-		return zIndexOffset;
-	}
-
-	@Override
-	public void setZIndexOffset(int zIndexOffset) {
-		MarkerFunctions.super.setZIndexOffset(zIndexOffset);
-		this.zIndexOffset = zIndexOffset;
-	}
-
-	public boolean isRiseOnHover() {
-		return riseOnHover;
-	}
-
-	public void setRiseOnHover(boolean riseOnHover) {
-		this.riseOnHover = riseOnHover;
-	}
-
-	public int getRiseOffset() {
-		return riseOffset;
-	}
-
-	public void setRiseOffset(int riseOffset) {
-		this.riseOffset = riseOffset;
-	}
-
-	public Point getAutoPanPadding() {
-		return autoPanPadding;
-	}
-
-	public void setAutoPanPadding(Point autoPanPadding) {
-		this.autoPanPadding = autoPanPadding;
-	}
-
-	public String getAlt() {
-		return alt;
-	}
-
-	public void setAlt(String alt) {
-		this.alt = alt;
-	}
+    public LatLng getLatLng() { return point; }
+    public void setLatLng(LatLng point) { this.point = Objects.requireNonNull(point); }
+    public void setTitle(String title) { this.title = Objects.requireNonNull(title); }
+    public void setColor(String color) { this.color = color(color); }
+    public void setLabel(String label) { this.label = Objects.requireNonNull(label); }
+    public void setOpacity(double opacity) { this.opacity = opacity(opacity); }
+    public void setDraggable(boolean draggable) { this.draggable = draggable; }
+    public boolean isDraggable() { return draggable; }
 }

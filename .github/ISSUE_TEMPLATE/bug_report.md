@@ -1,38 +1,23 @@
 ---
 name: Bug report
-about: Create a report to help us improve
+about: Help reproduce a map, event or packaging problem
 title: ''
-labels: ''
-assignees: ''
-
+labels: bug
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+## Reproduction
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+Provide the smallest route that reproduces the problem, including the layout size and layer count.
+Use public or synthetic coordinates. Remove credentials, tokens and personal data.
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+## Expected and actual results
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+What did you expect to see? What happened? Attach a redacted screenshot or stack trace if helpful.
 
-**Desktop (please complete the following information):**
- - OS: [e.g. iOS]
- - Browser [e.g. chrome, safari]
- - Version [e.g. 22]
+## Environment
 
-**Smartphone (please complete the following information):**
- - Device: [e.g. iPhone6]
- - OS: [e.g. iOS8.1]
- - Browser [e.g. stock browser, safari]
- - Version [e.g. 22]
-
-**Additional context**
-Add any other context about the problem here.
+- Leaflet4Vaadin and Vaadin platform versions
+- Java, Node.js and package manager versions
+- Browser, OS and input method
+- Development or production build, including the Maven command
+- Container type, context path and theme, if relevant
