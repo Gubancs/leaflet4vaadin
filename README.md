@@ -181,7 +181,7 @@ The gallery shows illustrated map exports from the playground.
 | --- | --- |
 | Vaadin 25.4.0, JDK 21 | Default verification and playground target |
 | Vaadin 24.10.0 and 24.4.13, JDK 17 | Additional add-on compilation and test jobs |
-| Leaflet 1.9.4 | Flow installs Leaflet, MarkerCluster 1.5.3 Leaflet.draw 1.0.4 and Leaflet.heat 0.2.0 through npm |
+| Leaflet 1.9.4 | Flow installs Leaflet, MarkerCluster 1.5.3, Leaflet.draw 1.0.4 and Leaflet.heat 0.2.0 through npm |
 
 The matrix lists build targets. Check the [workflow results](https://github.com/Gubancs/leaflet4vaadin/actions) before relying on a given combination. The add-on compiles to Java 17 bytecode. The host application's Vaadin version determines its runtime requirements.
 

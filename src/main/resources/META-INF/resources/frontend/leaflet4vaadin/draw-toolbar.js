@@ -7,7 +7,10 @@ export function mountDrawToolbar(L, map, limit, changed) {
   const group = L.featureGroup().addTo(map);
   const control = new L.Control.Draw({
     draw: {circle:false, circlemarker:false, marker:false,
-      polyline:{maxPoints:limit}, polygon:{maxPoints:limit,allowIntersection:false}},
+      // Leaflet.draw #1026 uses an undeclared variable in readableArea under strict mode.
+      // Keep geometry editing and server-side measurements independent of that tooltip.
+      rectangle:{showArea:false}, polyline:{maxPoints:limit},
+      polygon:{maxPoints:limit,allowIntersection:false,showArea:false}},
     edit: {featureGroup:group}
   }).addTo(map);
   let busy = false;
