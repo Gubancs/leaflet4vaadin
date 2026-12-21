@@ -34,7 +34,7 @@ jobs:
             node --input-type=module --check < "$file"
           done
       - name: Test and package
-        run: mvn -B -ntp clean verify -Pdirectory -Dvaadin.version=${{ matrix.vaadin }} -Dservlet.version=${{ matrix.servlet }}
+        run: bash scripts/verify.sh -Dvaadin.version=${{ matrix.vaadin }} -Dservlet.version=${{ matrix.servlet }}
       - name: Validate Directory archive
         run: python3 scripts/check-directory.py
       - name: Report coverage

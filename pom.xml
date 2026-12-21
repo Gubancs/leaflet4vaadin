@@ -55,6 +55,8 @@
             <plugin>
                 <artifactId>maven-jar-plugin</artifactId><version>3.4.2</version>
                 <configuration><archive><manifestEntries>
+                    <Vaadin-Package-Version>1</Vaadin-Package-Version>
+                    <Implementation-Vendor>${project.organization.name}</Implementation-Vendor>
                     <Implementation-Title>${project.name}</Implementation-Title>
                     <Implementation-Version>${project.version}</Implementation-Version>
                 </manifestEntries></archive></configuration>

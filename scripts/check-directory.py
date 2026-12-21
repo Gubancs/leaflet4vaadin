@@ -23,6 +23,11 @@ with ZipFile(root / 'target' / f'{base}-directory.zip') as archive:
         if entry not in manifest.splitlines():
             raise ValueError(f'Missing manifest entry {entry}')
     with ZipFile(BytesIO(archive.read(f'{base}.jar'))) as jar:
+        inner = jar.read('META-INF/MANIFEST.MF').decode().splitlines()
+        for entry in ['Vaadin-Package-Version: 1', f'Implementation-Version: {version}',
+                      'Implementation-Title: Leaflet4Vaadin']:
+            if entry not in inner:
+                raise ValueError(f'Missing nested JAR manifest entry {entry}')
         for path in ['com/vaadin/addon/leaflet4vaadin/LeafletMap.class',
                      'META-INF/resources/frontend/leaflet4vaadin/leaflet-map.js',
                      'META-INF/resources/frontend/leaflet4vaadin/draw-toolbar.js',

@@ -1,0 +1,35 @@
+name: Prepare Directory release
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/master' && github.repository == 'Gubancs/leaflet4vaadin'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the selected public revision
+        run: |
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Build with the default Vaadin BOM
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash scripts/verify.sh
+          python3 scripts/check-directory.py
+          cd target
+          sha256sum *-directory.zip *.jar | tee SHA256SUMS
+      - name: Stage a draft for Directory validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c "from xml.etree import ElementTree as E; print(E.parse('pom.xml').findtext('{*}version'))")
+          gh release create "v$version" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+            --title "Leaflet4Vaadin $version" --notes-file docs/RELEASE.md \
+            target/*-directory.zip target/*.jar target/SHA256SUMS
