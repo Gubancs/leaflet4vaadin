@@ -6,7 +6,7 @@ Build interactive maps in Java with [Vaadin Flow](https://vaadin.com/docs/latest
 
 ![Five numbered stops on a walking route along the Danube in Budapest](docs/gallery/route.jpg)
 
-**1.0.0 is a release candidate in this branch.** The current public artifact is listed in the Directory. The new playground's deployment address is [leaflet4vaadin.gaborkokeny.com](https://leaflet4vaadin.gaborkokeny.com/). Check its availability before linking it from an application.
+**1.0.0 is a release candidate in this branch.** The current public artifact is listed in the Directory. Try the [interactive examples](https://gaborkokeny.com/leaflet4vaadin/#examples) and download a complete Java view for each map.
 
 ## Try it locally
 

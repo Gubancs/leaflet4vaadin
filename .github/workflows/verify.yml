@@ -14,33 +14,26 @@ jobs:
           - {vaadin: '24.10.0', java: '17', servlet: '6.0.0'}
           - {vaadin: '25.4.0', java: '21', servlet: '6.1.0'}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: ${{ matrix.java }}
-          cache: maven
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '26'
-      - run: node --check src/main/resources/META-INF/resources/frontend/leaflet4vaadin/leaflet-map.js
-      - run: mvn -B -ntp clean verify -Pdirectory -Dvaadin.version=${{ matrix.vaadin }} -Dservlet.version=${{ matrix.servlet }}
-      - run: python3 scripts/check-directory.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: quality-${{ matrix.vaadin }}
-          path: |
-            target/site/jacoco
-            target/surefire-reports
-      - uses: actions/upload-artifact@v4
-        if: matrix.vaadin == '25.4.0'
-        with:
-          name: vaadin-directory
-          path: |
-            target/*-directory.zip
-            target/*.jar
-            docs/gallery
-            docs/DIRECTORY.md
+      # Repository policy permits only owner-managed actions. Public clones need no credentials.
+      - name: Fetch the exact revision under test
+        run: |
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Use the runner JDK
+        run: |
+          jdk="$JAVA_HOME_${{ matrix.java }}_X64"
+          test -x "$jdk/bin/java"
+          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
+          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - name: Check frontend syntax
+        run: node --input-type=module --check < src/main/resources/META-INF/resources/frontend/leaflet4vaadin/leaflet-map.js
+      - name: Test and package
+        run: mvn -B -ntp clean verify -Pdirectory -Dvaadin.version=${{ matrix.vaadin }} -Dservlet.version=${{ matrix.servlet }}
+      - name: Validate Directory archive
+        run: python3 scripts/check-directory.py
+      - name: Report coverage
+        run: |
+          awk -F, 'NR>1 {bm+=$6;bc+=$7;lm+=$8;lc+=$9} END {printf "Java lines %d/%d and branches %d/%d\n",lc,lc+lm,bc,bc+bm}' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
