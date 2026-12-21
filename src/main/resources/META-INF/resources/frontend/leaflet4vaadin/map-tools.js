@@ -91,7 +91,22 @@ export function createMapTools(L, map, element, options, layers, revision) {
     points.push(latlng);
     refresh();
   }
-  if (options.draw) {
+  let toolbar, removed = false;
+  if (options.toolbar) {
+    if (!options.search) box.hidden = true;
+    import('./draw-toolbar.js').then(({mountDrawToolbar}) => {
+      if (!removed) toolbar = mountDrawToolbar(L, map, options.limit, (kind, path) => {
+        points = path;
+        report(kind);
+      });
+    }).catch(error => {
+      if (!removed) {
+        box.hidden = false;
+        box.append('Drawing tools could not load');
+        element.dispatchEvent(new CustomEvent('leaflet-tool-error', {detail:error}));
+      }
+    });
+  } else if (options.draw) {
     const bar = L.DomUtil.create('div', 'l4v-draw', box);
     const start = kind => { mode = kind; editing = true; refresh(); };
     const line = buttons(bar, 'Line', () => start('LINE'));
@@ -131,8 +146,10 @@ export function createMapTools(L, map, element, options, layers, revision) {
   element.addEventListener('leaflet-event', context);
   map.on('click', addPoint).on('movestart', close);
   return {
-    drawing: () => editing,
+    drawing: () => editing || toolbar?.active(),
     remove() {
+      removed = true;
+      toolbar?.remove();
       element.removeEventListener('leaflet-event', context);
       map.off('click', addPoint).off('movestart', close);
       sketch.remove();

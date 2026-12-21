@@ -30,6 +30,7 @@ import java.util.Objects;
 @Tag("leaflet-map")
 @NpmPackage(value = "leaflet", version = "1.9.4")
 @NpmPackage(value = "leaflet.markercluster", version = "1.5.3")
+@NpmPackage(value = "leaflet-draw", version = "1.0.4")
 @NpmPackage(value = "leaflet.heat", version = "0.2.0")
 @JsModule("./leaflet4vaadin/leaflet-map.js")
 public final class LeafletMap extends Component implements HasSize, HasStyle {
@@ -46,6 +47,7 @@ public final class LeafletMap extends Component implements HasSize, HasStyle {
     private boolean ready;
     private boolean markerSearch;
     private boolean drawingEnabled;
+    private boolean drawToolbar;
     private long nextAction;
     private final Map<String, ComponentEventListener<MapEvent>> actions = new LinkedHashMap<>();
     private final Map<String, String> actionNames = new LinkedHashMap<>();
@@ -242,6 +244,14 @@ public final class LeafletMap extends Component implements HasSize, HasStyle {
 
     /** Enable a single editable line or polygon. Disabling the editor removes its sketch. */
     public void setDrawingEnabled(boolean enabled) {
+        drawToolbar = false;
+        drawingEnabled = enabled;
+        syncTools();
+    }
+
+    /** Use the lazy-loaded Leaflet.draw editor for a line, polygon or rectangle. */
+    public void setLeafletDrawEnabled(boolean enabled) {
+        drawToolbar = enabled;
         drawingEnabled = enabled;
         syncTools();
     }
@@ -266,7 +276,7 @@ public final class LeafletMap extends Component implements HasSize, HasStyle {
 
     private void syncTools() {
         property("mapTools", Map.of("search", markerSearch, "draw", drawingEnabled,
-                "limit", Drawing.LIMIT, "actions", actionNames));
+                "toolbar", drawToolbar, "limit", Drawing.LIMIT, "actions", actionNames));
     }
 
     @ClientCallable

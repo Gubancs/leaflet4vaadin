@@ -29,7 +29,10 @@ jobs:
           echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
           echo "$jdk/bin" >> "$GITHUB_PATH"
       - name: Check frontend syntax
-        run: node --input-type=module --check < src/main/resources/META-INF/resources/frontend/leaflet4vaadin/leaflet-map.js
+        run: |
+          for file in src/main/resources/META-INF/resources/frontend/leaflet4vaadin/*.js; do
+            node --input-type=module --check < "$file"
+          done
       - name: Test and package
         run: mvn -B -ntp clean verify -Pdirectory -Dvaadin.version=${{ matrix.vaadin }} -Dservlet.version=${{ matrix.servlet }}
       - name: Validate Directory archive

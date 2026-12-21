@@ -1,29 +1,47 @@
+<div align="center">
+
 # Leaflet4Vaadin
 
-Build interactive maps in Java with [Vaadin Flow](https://vaadin.com/docs/latest/) and [Leaflet](https://leafletjs.com/). Put a Vaadin component inside a marker popup, react to a drag on the server, or plot a GeoJSON boundary next to thousands of clustered points.
+**Interactive Leaflet maps for Vaadin Flow, built in Java**
 
-[Sponsor](https://gaborkokeny.com/leaflet4vaadin/#sponsor) · [Release notes](https://gaborkokeny.com/leaflet4vaadin/#release-notes) · [Vaadin Directory](https://vaadin.com/directory/component/leaflet4vaadin) · [Playground source](https://github.com/Gubancs/leaflet4vaadin-demo) · [Migration from 0.5](docs/MIGRATION.md) · [Community requests](docs/COMMUNITY.md) · [Report a bug](https://github.com/Gubancs/leaflet4vaadin/issues/new/choose)
+[![Build status](https://github.com/Gubancs/leaflet4vaadin/actions/workflows/verify.yml/badge.svg?branch=master)](https://github.com/Gubancs/leaflet4vaadin/actions/workflows/verify.yml)
+[![Flow](https://img.shields.io/badge/Vaadin_Flow-24_%7C_25-006fbe)](https://vaadin.com/directory/component/leaflet4vaadin)
+[![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-00775b)](https://leafletjs.com/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-374c5b)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/♡_Sponsor-Leaflet4Vaadin-b63a61)](https://leaflet4vaadin.gaborkokeny.com/#sponsor)
 
-![Five numbered stops on a walking route along the Danube in Budapest](docs/gallery/route.jpg)
+[**Live maps**](https://leaflet4vaadin.gaborkokeny.com/) · [Quickstart](#try-it-locally) · [Release notes](https://leaflet4vaadin.gaborkokeny.com/#release-notes) · [Migration guide](docs/MIGRATION.md) · [Vaadin Directory](https://vaadin.com/directory/component/leaflet4vaadin)
 
-**1.0.0 is a release candidate in this branch.** The current public artifact is listed in the Directory. Try the [interactive examples](https://gaborkokeny.com/leaflet4vaadin/#examples) and download a complete Java view for each map.
+</div>
 
-## Search, edit and measure
+Build a field survey, a service-area editor or a map of customer locations. Display a Flow form inside a marker, capture a route as GeoJSON and keep business identifiers on the server.
 
-Enable the controls independently. Search matches visible marker titles locally. A long press or right-click opens your registered actions. Choose Line or Polygon, place points, finish and drag a handle to edit. The editor keeps one sketch of up to 512 vertices. Persist the result in your own listener if it should survive a reload.
+[![Walk through Budapest on a detailed illustrated map with five interactive landmarks](docs/gallery/route.jpg)](https://leaflet4vaadin.gaborkokeny.com/#route)
 
-```java
-map.setMarkerSearch(true);
-map.addContextAction("Centre here", event -> map.panTo(event.getLatLng()));
-map.setDrawingEnabled(true);
-map.onDrawing(event -> {
-    var drawing = event.getDrawing();
-    String geometry = drawing.toGeoJson();
-    double metres = drawing.length();
-});
-```
+## Explore six interactive examples
 
-A clear event returns an empty geometry collection. Treat coordinates as user input and check application-specific boundaries and permissions before saving. These controls use the Leaflet API directly.
+Each map includes a short snippet and a complete Java view you can copy or download. The illustrated basemap runs without an API key.
+
+| Try it | What to do | Java API |
+| --- | --- | --- |
+| [Walking route](https://leaflet4vaadin.gaborkokeny.com/#route) | Select the numbered stops along the Danube. | `Polyline`, permanent tooltips |
+| [Markers](https://leaflet4vaadin.gaborkokeny.com/#markers) | Place a pin and drag it to its new location. | `onClick`, `DRAG_END` |
+| [GeoJSON](https://leaflet4vaadin.gaborkokeny.com/#geojson) | Compare a district outline with three 220 m circles. | `GeoJSON`, `Circle` |
+| [Clusters](https://leaflet4vaadin.gaborkokeny.com/#clusters) | Zoom into 300 observations grouped by proximity. | `MarkerClusterGroup` |
+| [Map tools](https://leaflet4vaadin.gaborkokeny.com/#tools) | Search for Castle, draw a polygon and edit its perimeter. | `onDrawing`, `addContextAction` |
+| [Heatmap](https://leaflet4vaadin.gaborkokeny.com/#heat) | See how the same observations form hotspots. | `HeatLayer` |
+
+> **1.0.0 preview** · The Java API has breaking changes. Follow the [0.5 migration steps](docs/MIGRATION.md) and check the [Directory listing](https://vaadin.com/directory/component/leaflet4vaadin) for published artifacts.
+
+## New in 1.0
+
+- Native Flow component with responsive resizing, translated controls and support for light and dark themes.
+- Editable sketches, a Leaflet.draw toolbar, local marker search and custom menu actions.
+- Component popups and typed events for navigation, clicks, drag completion and layer changes.
+- WMS, cached ArcGIS tiles, custom GeoJSON icons, marker cluster styling and KMZ import.
+- Fixes for popup timing, missing marker images, drag altitude and bounds spanning multiple polygons.
+
+[Community feedback](docs/COMMUNITY.md) · [Fork review](docs/FORKS.md) · [Demo source](https://github.com/Gubancs/leaflet4vaadin-demo)
 
 ## Try it locally
 
@@ -86,6 +104,62 @@ public class MapView extends Div {
 
 No base tiles are requested until you choose a provider. The example uses the public OpenStreetMap tile service. Check the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/), keep attribution visible and choose a suitable provider for your traffic. For an offline background use an `ImageOverlay` with a local asset.
 
+## Search, edit and measure
+
+Enable the controls independently. Search matches visible marker titles locally. A long press or right-click opens your registered actions. Choose Line or Polygon, place points, finish and drag a handle to edit. The editor keeps one sketch of up to 512 vertices. Persist the result in your own listener if it should survive a reload.
+
+```java
+map.setMarkerSearch(true);
+map.addContextAction("Centre here", event -> map.panTo(event.getLatLng()));
+map.setDrawingEnabled(true);
+map.onDrawing(event -> {
+    var drawing = event.getDrawing();
+    String geometry = drawing.toGeoJson();
+    double metres = drawing.length();
+});
+```
+
+A clear event returns an empty geometry collection. Treat coordinates as user input and check application-specific boundaries and permissions before saving. These controls use the Leaflet API directly.
+
+### Use Leaflet.draw
+
+For a traditional toolbar, replace `map.setDrawingEnabled(true)` with `map.setLeafletDrawEnabled(true)`. The Leaflet.draw module loads on demand. Draw a line, polygon or rectangle, then use Edit or Delete. The same listener receives the updated geometry. Rectangles are polygons. Enable one editor per map.
+
+### Style clustered markers
+
+```java
+var group = new MarkerClusterGroup(
+        new Marker(new LatLng(47.501, 19.041)),
+        new Marker(new LatLng(47.502, 19.042)));
+group.setClusterIcon("#006d5b", 42);
+group.setClusterRadius(68);
+map.addLayer(group);
+```
+
+### Connect a tile provider
+
+```java
+// Replace the example URLs, layer names and attribution with your provider's values.
+map.setBaseLayer(TileLayer.arcGis(
+        "https://maps.example.org/streets/MapServer", "City GIS"));
+var districts = new WmsLayer("https://maps.example.org/wms", "city:districts", "City GIS");
+districts.setVersion("1.3.0");
+districts.setOpacity(0.65);
+map.addLayer(districts);
+```
+
+Use a cached ArcGIS MapServer with a Web Mercator tiling scheme. The helper supplies the provider's level, row and column order. Treat all URLs sent to the browser as public. Keep private credentials on the server.
+
+### Troubleshooting
+
+| Symptom | First check |
+| --- | --- |
+| The map area is empty | Set a height and add a base layer or local image. Use `invalidateSize()` after a custom layout animation. |
+| A shape appears on another continent | Java takes latitude first. GeoJSON stores longitude first. |
+| A marker update is missing | Configure the marker before adding it, or call `refresh()` after a batch of changes. |
+| The popup is already attached | Create a fresh Flow component for each marker and add the marker before binding it. |
+| No clusters appear | Supply nearby points and check the zoom and grouping radius. |
+
 ## Work with layer data
 
 - Add layers together with `map.addLayers(...)`. After editing attached layers, call `map.refresh()` once. The browser keeps unchanged top-level Leaflet instances.
@@ -97,8 +171,9 @@ No base tiles are requested until you choose a provider. The example uses the pu
 | GeoJSON and 220 m circles | 300 simulated observations |
 | --- | --- |
 | ![Castle Hill with a sample district and three circular areas](docs/gallery/geojson.jpg) | ![Heatmap of sample data in night mode](docs/gallery/heat.jpg) |
+| ![Draggable markers on the Danube](docs/gallery/markers.jpg) | ![Groups of nearby markers](docs/gallery/clusters.jpg) |
 
-The gallery shows illustrated map exports from the playground. [More markers](docs/gallery/markers.jpg) · [Clustering](docs/gallery/clusters.jpg)
+The gallery shows illustrated map exports from the playground.
 
 ## Compatibility and checks
 
@@ -106,11 +181,17 @@ The gallery shows illustrated map exports from the playground. [More markers](do
 | --- | --- |
 | Vaadin 25.4.0, JDK 21 | Default verification and playground target |
 | Vaadin 24.10.0 and 24.4.13, JDK 17 | Additional add-on compilation and test jobs |
-| Leaflet 1.9.4 | Flow installs Leaflet, MarkerCluster 1.5.3 and Leaflet.heat 0.2.0 through npm |
+| Leaflet 1.9.4 | Flow installs Leaflet, MarkerCluster 1.5.3 Leaflet.draw 1.0.4 and Leaflet.heat 0.2.0 through npm |
 
 The matrix lists build targets. Check the [workflow results](https://github.com/Gubancs/leaflet4vaadin/actions) before relying on a given combination. The add-on compiles to Java 17 bytecode. The host application's Vaadin version determines its runtime requirements.
 
 `mvn clean verify` runs JUnit and enforces 90% line and 80% branch coverage on the add-on's Java code. Open `target/site/jacoco/index.html` for details. Use `-Dvaadin.version=24.4.13 -Dservlet.version=6.0.0` for a 24.x build. Production browser checks and screenshot capture live in the [demo repository](https://github.com/Gubancs/leaflet4vaadin-demo).
+
+## Contributing and sponsorship
+
+Start with the [open issues](https://github.com/Gubancs/leaflet4vaadin/issues). For a bug fix, include a regression test. For a new layer, include a short Java example and a browser test in the demo project.
+
+[Support ongoing development](https://leaflet4vaadin.gaborkokeny.com/#sponsor) · [Discuss a feature](https://github.com/Gubancs/leaflet4vaadin/discussions)
 
 ## Project
 

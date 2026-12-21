@@ -69,6 +69,17 @@ class MapToolsTest {
         assertEquals(4, ring.size());
     }
 
+    @Test void leafletDrawSharesTheDrawingContract() {
+        var received = new AtomicReference<Drawing>();
+        map.onDrawing(event -> received.set(event.getDrawing()));
+        map.setLeafletDrawEnabled(true);
+        assertTrue(map.getElement().getProperty("mapTools").contains("\"toolbar\":true"));
+        map.reportDrawing("POLYGON", "[[0,0],[1,0],[1,1],[0,1]]", 1);
+        assertEquals(4, received.get().vertices().size());
+        map.setDrawingEnabled(true);
+        assertTrue(map.getElement().getProperty("mapTools").contains("\"toolbar\":false"));
+    }
+
     @Test void rejectMalformedOrOversizedDrawings() {
         assertNull(Drawing.parse(null, "[]"));
         assertNull(Drawing.parse("LINE", null));

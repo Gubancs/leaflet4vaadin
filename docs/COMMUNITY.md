@@ -16,7 +16,7 @@ Review snapshot, 21 December 2026. The review covered [16 open and 15 closed iss
 | [#26](https://github.com/Gubancs/leaflet4vaadin/issues/26) | Listen to `CONTEXT_MENU` with coordinates and the originating layer. | Register menu commands with `addContextAction`. The client sends an action ID and coordinates. Java rejects removed IDs and stale views. |
 | [#25](https://github.com/Gubancs/leaflet4vaadin/issues/25) | `map.bindPopup(marker, component)` keeps the component attached to Flow until unbound or removed. | Java ownership and DOM open, close and Escape tested separately. Verify a server-side action in a live browser. |
 | [#22](https://github.com/Gubancs/leaflet4vaadin/issues/22) | Use typed `LAYER_ADD` and `LAYER_REMOVE` events. | Server origin, identity and duplicate registration cases tested. |
-| [#14](https://github.com/Gubancs/leaflet4vaadin/issues/14) | A `leaflet-ready` listener can attach drawing controls to the local Leaflet instance. | The built-in line and polygon editor returns validated vertices, distances and GeoJSON via `onDrawing`. |
+| [#14](https://github.com/Gubancs/leaflet4vaadin/issues/14) | Call `setLeafletDrawEnabled(true)` to load the Leaflet.draw toolbar on demand. | The built-in line and polygon editor returns validated vertices, distances and GeoJSON via `onDrawing`. |
 | [#8](https://github.com/Gubancs/leaflet4vaadin/issues/8) | Standard Leaflet interactions and a touch-enabled WebKit test for marker taps and pin creation. | A physical iPhone or iPad test is still needed. |
 
 ## Previously closed reports and pull requests

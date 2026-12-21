@@ -12,7 +12,7 @@ Start with a location and a marker. Bind a Vaadin component to show the selected
 
 Combine your own XYZ tiles or a local illustration with WMS overlays, GeoJSON features, KMZ placemarks and vector shapes. Switch on a layer selector, localize the controls and keep the map responsive when the surrounding layout changes.
 
-Search for nearby markers by name, draw a line or polygon and drag its vertices. Read distances and GeoJSON from Java, or bind custom actions to the map’s context menu.
+Search visible markers by name, connect a cached ArcGIS MapServer, customize marker clusters, draw a line or polygon and drag its vertices. Read distances and GeoJSON from Java, or bind custom actions to the map’s context menu.
 
 The Budapest playground has six examples with Java snippets. Follow a five-stop walk along the Danube, drop a pin, compare a sample boundary with 220 m circles, or explore the same 300 observations as clusters and a heatmap. The illustrated basemap works without a tile service. OpenStreetMap is an optional alternative.
 
@@ -33,6 +33,7 @@ add(map);
 ## Release notes for 1.0.0
 
 - Rebuilt the Flow integration with a native custom element and bundled frontend styles.
+- Integrated the Leaflet.draw toolbar, cached ArcGIS tiles and adjustable marker cluster badges.
 - Added marker search, custom context actions and an editable measuring tool with GeoJSON output.
 - Added component popups, server-only layer data, translated controls, WMS overlays and typed layer events.
 - Corrected popup opening, altitude mapping, bounds expansion, multipolygon extents and permanent tooltips. Default pins no longer require application-hosted marker images.

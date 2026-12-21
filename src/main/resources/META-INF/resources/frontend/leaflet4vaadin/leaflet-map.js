@@ -40,6 +40,19 @@ function vectorStyle(s) {
   return {color, weight, opacity, fillColor, fillOpacity, dashArray, interactive, radius, bubblingMouseEvents: false};
 }
 
+function cluster(spec, children) {
+  const options = {showCoverageOnHover: false, maxClusterRadius: spec.clusterRadius ?? 80};
+  if (spec.clusterColor) {
+    options.iconCreateFunction = group => {
+      const badge = text(String(group.getChildCount()));
+      badge.style.backgroundColor = spec.clusterColor;
+      return L.divIcon({className: 'marker-cluster l4v-cluster', html: badge,
+        iconSize: [spec.clusterSize, spec.clusterSize]});
+    };
+  }
+  return L.markerClusterGroup(options).addLayers(children);
+}
+
 // Deliberately keep the wire protocol independent of JS constructor names.
 const factories = {
   marker,
@@ -61,7 +74,7 @@ const factories = {
   }),
   heat: s => L.heatLayer(s.points.map(p => [p.lat, p.lng, 1]), {radius: s.radius}),
   group: (_, children) => L.featureGroup(children),
-  cluster: (_, children) => L.markerClusterGroup({showCoverageOnHover: false}).addLayers(children)
+  cluster
 };
 
 class LeafletMapElement extends HTMLElement {

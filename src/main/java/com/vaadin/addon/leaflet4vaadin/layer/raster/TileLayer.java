@@ -16,6 +16,14 @@ public final class TileLayer extends Layer {
         this.attribution = Objects.requireNonNull(attribution);
     }
 
+    /** Build the Z/Y/X template for a cached Web Mercator ArcGIS MapServer. */
+    public static TileLayer arcGis(String service, String attribution) {
+        if (!service.matches("(?i)[^?#{}]+/MapServer/?")) {
+            throw new IllegalArgumentException("Use the MapServer endpoint without a query string");
+        }
+        return new TileLayer(service.replaceFirst("/$", "") + "/tile/{z}/{y}/{x}", attribution);
+    }
+
     static String checkedUrl(String url) {
         if (!url.matches("(?:https?://|/(?!/)|\\./)[^\\s\\\\]+")) {
             throw new IllegalArgumentException("Expected an HTTP(S) or local resource URL");
