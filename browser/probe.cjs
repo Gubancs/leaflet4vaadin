@@ -21,7 +21,7 @@ async function probe(engine, mobile, expected) {
     await page.route('**/arrow.svg', r => r.fulfill(svg('<path d="M12 0L24 30H0Z"/>')));
     let wms = false;
     await page.route('**/wms?**', r => {
-      const params = new URL(r.request().url()).searchParams;
+      const params = new URL(r.request().url().toLowerCase()).searchParams;
       wms ||= params.get('layers') === 'trails' && params.has('bbox');
       return r.fulfill(svg(''));
     });
@@ -52,14 +52,17 @@ async function probe(engine, mobile, expected) {
       const css = getComputedStyle(node.firstElementChild.style.rotate ? node.firstElementChild : node);
       return css.rotate === '45deg' || Math.abs(new DOMMatrix(css.transform).b - Math.SQRT1_2) < .001;
     }), 'rotation must preserve the marker’s geographic position');
+    const dismiss = async text => {
+      const popup = page.locator('.leaflet-popup').filter({hasText:text});
+      await popup.getByRole('button', {name:'Dismiss details', exact:true}).click();
+    };
     await pin.click();
     await status('Clicked');
-    await page.locator('.leaflet-popup-content').getByText('Centre', {exact:true}).first().waitFor();
-    await page.locator('.leaflet-popup-close-button').click();
+    await dismiss('Centre');
     const arrow = page.locator('.leaflet-marker-pane [aria-label="Heading"]');
     await arrow.click();
-    await page.locator('.leaflet-popup-content').getByText('East', {exact:true}).first().waitFor();
-    await page.locator('.leaflet-popup-close-button').click();
+    await dismiss('East');
+    await page.locator('.leaflet-popup').first().waitFor({state:'detached'});
     assert.ok(wms, 'a WMS request must include the layer and bounds');
     await button('Line');
     const surface = page.locator('.l4v-surface');

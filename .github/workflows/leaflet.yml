@@ -42,6 +42,6 @@ jobs:
           java -jar browser/target/leaflet4vaadin-probe.jar --server.address=127.0.0.1 --server.port=8181 > "$RUNNER_TEMP/server.log" 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
-          trap 'tail -60 "$RUNNER_TEMP/server.log"' ERR
+          trap 'tail -12 "$RUNNER_TEMP/server.log"' ERR
           curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:8181/ -o /dev/null
           node browser/probe.cjs '${{ matrix.engine }}'

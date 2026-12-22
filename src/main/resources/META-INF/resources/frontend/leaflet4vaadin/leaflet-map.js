@@ -260,8 +260,8 @@ class LeafletMapElement extends HTMLElement {
       '.leaflet-control-layers-toggle': 'layers', '.l4v-fullscreen': 'fullscreen',
       '.leaflet-popup-close-button': 'close'
     })) {
-      const control = host.querySelector(selector);
-      if (control) {
+      // Two popups can coexist during a fade-out. Localize the incoming one as well.
+      for (const control of host.querySelectorAll(selector)) {
         control.title = this.#labels[label];
         control.setAttribute('aria-label', this.#labels[label]);
       }

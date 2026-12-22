@@ -3,6 +3,7 @@ package com.gaborkokeny.probe;
 import com.vaadin.addon.leaflet4vaadin.LeafletMap;
 import com.vaadin.addon.leaflet4vaadin.control.CoordinateControl;
 import com.vaadin.addon.leaflet4vaadin.control.Legend;
+import com.vaadin.addon.leaflet4vaadin.i18n.LeafletI18n;
 import com.vaadin.addon.leaflet4vaadin.layer.map.options.DefaultMapOptions;
 import com.vaadin.addon.leaflet4vaadin.layer.raster.VideoOverlay;
 import com.vaadin.addon.leaflet4vaadin.layer.raster.WmsLayer;
@@ -34,7 +35,8 @@ public class ProbeView extends Div {
         options.setScaleControl(true);
         options.setLayersControl(true);
         var map = new LeafletMap(options);
-        map.clearBaseLayer();
+        map.setI18n(new LeafletI18n("Map", "Zoom in", "Zoom out", "Layers",
+                "Fullscreen", "Details", "Dismiss details"));
         map.setHeight("540px");
         map.setWidthFull();
         var status = new Span();
