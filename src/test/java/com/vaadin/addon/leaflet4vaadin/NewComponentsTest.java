@@ -81,10 +81,10 @@ class NewComponentsTest {
     }
 
     @Test void snapshotsSegmentsAndRejectsDegeneratePaths() {
-        var segment = new ArrayList<>(List.of(a,b));
+        var segment = new ArrayList<>(List.of(a, b));
         var line = new MultiPolyline(List.of(segment));
         segment.clear();
-        assertEquals(List.of(List.of(a,b)), line.getSegments());
+        assertEquals(List.of(List.of(a, b)), line.getSegments());
         assertThrows(UnsupportedOperationException.class, () -> line.getSegments().get(0).clear());
         assertThrows(IllegalArgumentException.class, () -> new MultiPolyline(List.of()));
         assertThrows(IllegalArgumentException.class, () -> new MultiPolyline(List.of(List.of(a))));
@@ -110,8 +110,19 @@ class NewComponentsTest {
         assertThrows(IllegalArgumentException.class, () -> new CoordinateControl(9));
     }
 
+    @Test void aSingleVideoStartsPausedWithControlsAndLooping() {
+        var video = new VideoOverlay("/radar.mp4", new LatLngBounds(a, b));
+        map.addLayer(video);
+        var layer = JsonParser.parseString(map.getElement().getProperty("mapLayers"))
+                .getAsJsonArray().get(0).getAsJsonObject();
+        assertFalse(layer.get("autoplay").getAsBoolean());
+        assertTrue(layer.get("controls").getAsBoolean());
+        assertTrue(layer.get("loop").getAsBoolean());
+        assertEquals("/radar.mp4", layer.getAsJsonArray("sources").get(0).getAsString());
+    }
+
     @Test void videoAndHeadingAreValidatedAndSerialized() {
-        var bounds = new LatLngBounds(a,b);
+        var bounds = new LatLngBounds(a, b);
         var video = new VideoOverlay(List.of("./a.webm", "/b.mp4"), bounds);
         video.setLoop(false);
         video.setAutoplay(true);
@@ -134,7 +145,7 @@ class NewComponentsTest {
         assertThrows(IllegalArgumentException.class, () -> new VideoOverlay(List.of(), bounds));
         assertThrows(IllegalArgumentException.class, () -> new VideoOverlay("javascript:x", bounds));
         assertThrows(IllegalArgumentException.class, () -> new VideoOverlay("/x", new LatLngBounds(a)));
-        assertThrows(IllegalArgumentException.class, () -> new VideoOverlay("/x", new LatLngBounds(a,new LatLng(1,0))));
+        assertThrows(IllegalArgumentException.class, () -> new VideoOverlay("/x", new LatLngBounds(a, new LatLng(1, 0))));
         assertThrows(IllegalArgumentException.class, () -> video.setOpacity(2));
         assertThrows(IllegalArgumentException.class, () -> pin.setRotation(Double.NaN));
     }

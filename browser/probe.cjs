@@ -16,6 +16,15 @@ async function probe(engine, mobile, expected) {
       window.probe = e.detail;
     }, true));
     await page.route('**/sample.mp4', r => r.fulfill({status: 204}));
+    const svg = body => ({contentType:'image/svg+xml',
+      body:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="36">' + body + '</svg>'});
+    await page.route('**/arrow.svg', r => r.fulfill(svg('<path d="M12 0L24 30H0Z"/>')));
+    let wms = false;
+    await page.route('**/wms?**', r => {
+      const params = new URL(r.request().url()).searchParams;
+      wms ||= params.get('layers') === 'trails' && params.has('bbox');
+      return r.fulfill(svg(''));
+    });
     await page.goto('http://127.0.0.1:8181/');
     const status = text => page.locator('#event').filter({hasText:text}).waitFor();
     await status(expected);
@@ -36,13 +45,22 @@ async function probe(engine, mobile, expected) {
     assert.ok(await page.locator('video').evaluate(v => v.controls && v.loop && !v.autoplay && v.muted));
     const pin = page.locator('.l4v-pin');
     assert.ok(await pin.evaluate(node => {
-      const css = getComputedStyle(node);
+      const {x, y, width, height} = node.getBoundingClientRect();
+      const host = node.closest('.l4v-surface').getBoundingClientRect();
+      if (Math.abs(x + width / 2 - host.x - host.width / 2) > 1 ||
+          Math.abs(y + height / 2 - host.y - host.height / 2) > 1) return false;
+      const css = getComputedStyle(node.firstElementChild.style.rotate ? node.firstElementChild : node);
       return css.rotate === '45deg' || Math.abs(new DOMMatrix(css.transform).b - Math.SQRT1_2) < .001;
-    }), 'marker heading must be visible');
+    }), 'rotation must preserve the marker’s geographic position');
     await pin.click();
     await status('Clicked');
     await page.locator('.leaflet-popup-content').getByText('Centre', {exact:true}).first().waitFor();
     await page.locator('.leaflet-popup-close-button').click();
+    const arrow = page.locator('.leaflet-marker-pane [aria-label="Heading"]');
+    await arrow.click();
+    await page.locator('.leaflet-popup-content').getByText('East', {exact:true}).first().waitFor();
+    await page.locator('.leaflet-popup-close-button').click();
+    assert.ok(wms, 'a WMS request must include the layer and bounds');
     await button('Line');
     const surface = page.locator('.l4v-surface');
     await surface.click({position: {x: 90, y: 170}});

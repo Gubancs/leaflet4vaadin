@@ -1,19 +1,14 @@
-Build interactive maps with a native Flow component for Vaadin 24 and 25.
+## Leaflet4Vaadin 1.1.0
 
-[Live Java demo](https://leaflet4vaadin.gaborkokeny.com/playground) · [Drawing editor](https://leaflet4vaadin.gaborkokeny.com/editor) · [Six examples with Java source](https://leaflet4vaadin.gaborkokeny.com/#examples) · [Vaadin Directory](https://vaadin.com/directory/component/leaflet4vaadin)
+- Import GPX tracks, routes and waypoints with names and elevation. Measure independent track segments without counting gaps in GPS reception.
+- Render several independent paths as one styled `MultiPolyline`.
+- Rotate markers around their anchor and place a muted video over geographic bounds.
+- Add a plain-text legend and a live coordinate readout. Changing either keeps an unfinished sketch intact.
 
-### New in 1.0
+### Compatibility
 
-- Search visible markers, bind context actions and receive edited lines and polygons as GeoJSON.
-- Enable Leaflet.draw for a full toolbar with rectangle editing and deletion.
-- Place Vaadin components inside popups and associate server-side data with individual layers.
-- Add WMS and cached ArcGIS tiles, customize marker clusters and display GeoJSON or KMZ data.
-- Use translated controls, dark mode and typed events. Resize and detach handling has been rebuilt.
+The default build continues to use Leaflet 1.9.4 with MarkerCluster, Leaflet.heat and Leaflet.draw. Existing 1.0 applications can keep their Java calls. Use Java 21 for Vaadin 25 or Java 17 for Vaadin 24.
 
-### Fixes
+A separate source build targets Leaflet 2.0.0-beta.6. It includes the built-in drawing editor. The three external plugins above require the default engine. See the [engine guide](https://github.com/Gubancs/leaflet4vaadin/blob/master/docs/LEAFLET2.md) for the Maven profile and limitations.
 
-Bounds include all polygon rings, dragged markers retain their altitude and popup commands wait for their target. Default markers no longer require a separate image path. Map panes stay behind dialogs and navigation drawers.
-
-### Upgrade
-
-This release changes the Java API. Read the [migration guide](https://github.com/Gubancs/leaflet4vaadin/blob/master/docs/MIGRATION.md) before upgrading a 0.5 application. Use Java 21 for Vaadin 25. The 24.x compatibility jobs use Java 17.
+[Java playground](https://leaflet4vaadin.gaborkokeny.com/playground) · [Vaadin Directory](https://vaadin.com/directory/component/leaflet4vaadin) · [0.5 migration](https://github.com/Gubancs/leaflet4vaadin/blob/master/docs/MIGRATION.md)

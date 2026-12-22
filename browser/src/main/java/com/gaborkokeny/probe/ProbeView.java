@@ -5,8 +5,10 @@ import com.vaadin.addon.leaflet4vaadin.control.CoordinateControl;
 import com.vaadin.addon.leaflet4vaadin.control.Legend;
 import com.vaadin.addon.leaflet4vaadin.layer.map.options.DefaultMapOptions;
 import com.vaadin.addon.leaflet4vaadin.layer.raster.VideoOverlay;
+import com.vaadin.addon.leaflet4vaadin.layer.raster.WmsLayer;
 import com.vaadin.addon.leaflet4vaadin.layer.ui.marker.Marker;
 import com.vaadin.addon.leaflet4vaadin.plugins.gpx.GpxLayer;
+import com.vaadin.addon.leaflet4vaadin.types.Icon;
 import com.vaadin.addon.leaflet4vaadin.types.LatLng;
 import com.vaadin.addon.leaflet4vaadin.types.LatLngBounds;
 import com.vaadin.flow.component.html.Div;
@@ -48,7 +50,12 @@ public class ProbeView extends Div {
         marker.bindPopup("Centre");
         var video = new VideoOverlay("/sample.mp4",
                 new LatLngBounds(new LatLng(-2, -2), new LatLng(-1, -1)));
-        map.addLayers(track, marker, video);
+        var arrow = new Marker(new LatLng(0, 2));
+        arrow.setTitle("Heading");
+        arrow.setIcon(new Icon("/arrow.svg", 24, 36, 12, 30));
+        arrow.setRotation(90);
+        arrow.bindPopup("East");
+        map.addLayers(new WmsLayer("/wms", "trails", "Local fixture"), track, marker, arrow, video);
         map.setDrawingEnabled(true);
         controls(map, true);
         add(map, new NativeButton("Hide", e -> controls(map, false)),

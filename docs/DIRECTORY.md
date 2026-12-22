@@ -10,7 +10,7 @@ Interactive Leaflet maps for Vaadin Flow. Add draggable markers, Flow popups, Ge
 
 Start with a location and a marker. Bind a Vaadin component to show the selected record, listen for a drag to update its coordinates, or fit the map to a collection of places. Keep your application data on the server and use ordinary Flow listeners for map interactions.
 
-Combine your own XYZ tiles or a local illustration with WMS overlays, GeoJSON features, KMZ placemarks and vector shapes. Switch on a layer selector, localize the controls and keep the map responsive when the surrounding layout changes.
+Combine your own XYZ tiles or a local illustration with WMS overlays, GeoJSON features, KMZ placemarks and vector shapes. Import GPX data, measure disconnected tracks, display a heading or place a video on the map. Add a legend and a live coordinate readout. Switch on a layer selector, localize the controls and keep the map responsive when the surrounding layout changes.
 
 Search visible markers by name, connect a cached ArcGIS MapServer, customize marker clusters, draw a line or polygon and drag its vertices. Read distances and GeoJSON from Java, or bind custom actions to the map’s context menu.
 
@@ -30,6 +30,11 @@ map.addLayer(pin);
 add(map);
 ```
 
+## Release notes for 1.1.0
+
+- Added GPX import, segmented polylines, video overlays, marker rotation, legends and live coordinates.
+- The Directory artifact keeps Leaflet 1.9.4 and all existing integrations. A separate experimental build for Leaflet 2 is available from source.
+
 ## Release notes for 1.0.0
 
 - Rebuilt the Flow integration with a native custom element and bundled frontend styles.
@@ -44,7 +49,7 @@ add(map);
 
 | Field | Value |
 | --- | --- |
-| Artifact | `com.vaadin:leaflet4vaadin:1.0.0` |
+| Artifact | `com.vaadin:leaflet4vaadin:1.1.0` |
 | Source | https://github.com/Gubancs/leaflet4vaadin |
 | Examples | https://github.com/Gubancs/leaflet4vaadin-demo |
 | Playground | https://leaflet4vaadin.gaborkokeny.com/playground |
@@ -52,7 +57,7 @@ add(map);
 | Release notes | https://leaflet4vaadin.gaborkokeny.com/#release-notes |
 | Migration guide | https://github.com/Gubancs/leaflet4vaadin/blob/master/docs/MIGRATION.md |
 | Bug reports | https://github.com/Gubancs/leaflet4vaadin/issues |
-| Tags | leaflet, maps, GIS, GeoJSON, WMS, marker clustering, heatmap, Flow |
+| Tags | leaflet, maps, GIS, GPX, GeoJSON, WMS, marker clustering, heatmap, Flow |
 | Code license | Apache License 2.0 |
 
 ## Gallery captions

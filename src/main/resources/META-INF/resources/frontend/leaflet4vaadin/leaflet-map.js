@@ -24,24 +24,40 @@ function attribution(value) {
   return '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 }
 
-function marker(spec) {
+function markerIcon(spec) {
+  // Leaflet 1 translates the outer marker. Rotating that element would also rotate
+  // its translation vector, moving the icon off its geographic position.
+  if (spec.icon) {
+    if (modern || !spec.rotation) return imageIcon(spec.icon);
+    const {url, width, height, anchorX, anchorY} = spec.icon;
+    const image = document.createElement('img');
+    image.src = url;
+    image.alt = '';
+    image.draggable = false;
+    image.width = width;
+    image.height = height;
+    image.style.transformOrigin = anchorX + 'px ' + anchorY + 'px';
+    image.style.transform = 'rotate(' + spec.rotation + 'deg)';
+    return new L.DivIcon({className: 'l4v-heading', html: image, iconSize: [width, height],
+      iconAnchor: [anchorX, anchorY], popupAnchor: [0, -anchorY]});
+  }
   const pin = text(spec.label);
   pin.style.backgroundColor = spec.color;
-  const icon = spec.icon ? imageIcon(spec.icon) : new L.DivIcon({
+  if (!modern && spec.rotation) pin.style.rotate = spec.rotation + 'deg';
+  return new L.DivIcon({
     className: 'l4v-pin', html: pin, iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -18]
   });
+}
+
+function marker(spec) {
+  const icon = markerIcon(spec);
   const result = new L.Marker(spec.point, {
-    ...(modern ? {rotation: spec.rotation ?? 0} : {}),
+    ...(modern && spec.rotation ? {rotation: spec.rotation} : {}),
     icon, title: spec.title, alt: spec.title, draggable: spec.draggable, opacity: spec.opacity
   });
   result.on('add', () => {
     const node = result.getElement();
     node.setAttribute('aria-label', spec.title);
-    if (!modern && spec.rotation) {
-      // Individual rotation preserves the translation Leaflet writes while dragging.
-      node.style.transformOrigin = (spec.icon ? spec.icon.anchorX + 'px ' + spec.icon.anchorY + 'px' : 'center');
-      node.style.rotate = spec.rotation + 'deg';
-    }
   });
   return result;
 }

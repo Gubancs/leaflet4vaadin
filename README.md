@@ -33,6 +33,40 @@ Each map includes a short snippet and a complete Java view you can copy or downl
 
 > [**1.0.0**](https://github.com/Gubancs/leaflet4vaadin/releases/tag/v1.0.0) · The Java API has breaking changes. Follow the [0.5 migration steps](docs/MIGRATION.md) and check the [Directory listing](https://vaadin.com/directory/component/leaflet4vaadin) for published artifacts.
 
+## 1.1 preview
+
+The [published 1.0.0 release](#try-it-locally) remains available. Build this branch with `mvn clean install` and select `1.1.0` in your application to try the new APIs. For the experimental Leaflet 2.0.0-beta.6 build, see [choosing an engine](docs/LEAFLET2.md).
+
+### Plot a recorded trip
+
+```java
+// Inside a method that handles IOException. GpxLayer closes the input stream.
+var trip = new GpxLayer(Files.newInputStream(Path.of("ride.gpx")));
+map.addLayer(trip);
+map.fitBounds(trip.getBounds());
+map.setCoordinateControl(new CoordinateControl(5));
+map.setLegend(new Legend("Ride", new Legend.Entry("GPS track", "#006cfa")));
+double metres = trip.length();
+```
+
+`plugins.gpx.GpxLayer` accepts GPX 1.0, 1.1 and unqualified GPX. It reads waypoint names and elevations, routes and multi-segment tracks. Each route or track becomes a `layer.vectors.MultiPolyline`. Gaps contribute no distance. A segment needs two points. A file with no drawable geometry raises `IOException`. The reader rejects DTDs and limits input to 2 MiB, 50,000 points and 5,000 layers. It ignores external links, timestamps and extensions.
+
+### Show a heading and a video overlay
+
+```java
+var start = new LatLng(47.489, 19.040);
+var end = new LatLng(47.498, 19.055);
+var vehicle = new Marker(start);
+vehicle.setLabel("↑");
+vehicle.setRotation(55);
+var clip = new VideoOverlay(List.of("/radar.webm", "/radar.mp4"),
+        new LatLngBounds(start, end));
+clip.setOpacity(0.7);
+map.addLayers(clip, vehicle);
+```
+
+Use `layer.raster.VideoOverlay` for video aligned to geographic bounds. Video starts paused and muted, loops and shows native controls by default. Call `map.refresh()` after changing an attached layer. Headings are clockwise degrees. The controls in `control` can be removed with `map.setLegend(null)` and `map.setCoordinateControl(null)`. Pointer movement stays in the browser. The readout shows the map centre during keyboard navigation and accepts zero to eight decimal places.
+
 ## New in 1.0
 
 - Native Flow component with responsive resizing, translated controls and support for light and dark themes.
@@ -177,6 +211,7 @@ The gallery shows illustrated map exports from the playground. [Download the des
 | Vaadin 25.4.0, JDK 21 | Default verification and playground target |
 | Vaadin 24.10.0 and 24.4.13, JDK 17 | Additional add-on compilation and test jobs |
 | Leaflet 1.9.4 | Flow installs Leaflet, MarkerCluster 1.5.3, Leaflet.draw 1.0.4 and Leaflet.heat 0.2.0 through npm |
+| Leaflet 2.0.0-beta.6 | Optional Maven profile `leaflet2`. Use the built-in editor. Clustering, heatmaps and Leaflet.draw require the default engine. |
 
 The matrix lists build targets. Check the [workflow results](https://github.com/Gubancs/leaflet4vaadin/actions) before relying on a given combination. The add-on compiles to Java 17 bytecode. The host application's Vaadin version determines its runtime requirements.
 
