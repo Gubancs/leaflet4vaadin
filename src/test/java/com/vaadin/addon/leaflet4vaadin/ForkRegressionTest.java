@@ -32,6 +32,10 @@ class ForkRegressionTest {
         assertThrows(IllegalArgumentException.class, () -> group.setClusterRadius(0));
         assertThrows(IllegalArgumentException.class, () -> group.setClusterRadius(501));
         var map = new LeafletMap();
+        if (!LeafletMap.supportsLegacyPlugins()) {
+            assertThrows(UnsupportedOperationException.class, () -> map.addLayer(group));
+            return;
+        }
         map.addLayer(group);
         var config = JsonParser.parseString(map.getElement().getProperty("mapLayers")).getAsJsonArray().get(0).getAsJsonObject();
         assertEquals("#006d5b", config.get("clusterColor").getAsString());

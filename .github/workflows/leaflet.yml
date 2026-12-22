@@ -1,0 +1,47 @@
+name: Leaflet engines
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {engine: '1.9.4', profile: 'consumer-pom'}
+          - {engine: '2.0.0-beta.6', profile: 'leaflet2'}
+    steps:
+      - name: Fetch the exact revision under test
+        run: |
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Select Java and Node
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund node@26 playwright@1.65.2
+          echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
+          echo "NODE_PATH=$RUNNER_TEMP/tools/node_modules" >> "$GITHUB_ENV"
+      - name: Install and verify the consumer POM
+        run: |
+          mvn -B -ntp clean install -P${{ matrix.profile }}
+          version=$(python3 -c "from xml.etree import ElementTree as E; print(E.parse('.flattened-pom.xml').findtext('{*}version'))")
+          test -f "target/leaflet4vaadin-$version.jar"
+          test -f "$HOME/.m2/repository/com/vaadin/leaflet4vaadin/$version/leaflet4vaadin-$version.pom"
+          echo "ADDON_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build a production Vaadin app against the installed JAR
+        run: mvn -B -ntp -f browser/pom.xml clean package -Pproduction -Dleaflet4vaadin.version="$ADDON_VERSION"
+      - name: Exercise Flow events and the selected engine
+        run: |
+          playwright install --with-deps chromium webkit
+          java -jar browser/target/leaflet4vaadin-probe.jar --server.address=127.0.0.1 --server.port=8181 > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          trap 'tail -60 "$RUNNER_TEMP/server.log"' ERR
+          curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:8181/ -o /dev/null
+          node browser/probe.cjs '${{ matrix.engine }}'

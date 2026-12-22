@@ -7,3 +7,10 @@ node_modules/
 .settings/
 *.iml
 .DS_Store
+.flattened-pom.xml
+/browser/package*.json
+/browser/src/main/frontend/generated/
+/browser/tsconfig.json
+/browser/types.d.ts
+/browser/vite*.ts
+/browser/.vaadin/

@@ -3,7 +3,7 @@ export function createMapTools(L, map, element, options, layers, revision) {
   const box = L.DomUtil.create('div', 'l4v-tools');
   const menu = L.DomUtil.create('div', 'l4v-actions', map.getContainer());
   const control = new L.Control({position: 'topleft'});
-  const sketch = L.layerGroup().addTo(map);
+  const sketch = new L.LayerGroup().addTo(map);
   const buttons = (root, label, action) => {
     const button = L.DomUtil.create('button', '', root);
     button.type = 'button';
@@ -132,10 +132,10 @@ export function createMapTools(L, map, element, options, layers, revision) {
       done.disabled = points.length < (mode === 'LINE' ? 2 : 3);
       clear.hidden = distance.hidden = !mode;
       if (!mode) return;
-      shape = (mode === 'POLYGON' ? L.polygon : L.polyline)([], {color:'#00775b',interactive:false}).addTo(sketch);
+      shape = new (mode === 'POLYGON' ? L.Polygon : L.Polyline)([], {color:'#00775b',interactive:false}).addTo(sketch);
       redraw();
       points.forEach((point,i) => {
-        const pin = L.marker(point, {icon:L.divIcon({className:'l4v-vertex',iconSize:[18,18]}),
+        const pin = new L.Marker(point, {icon:new L.DivIcon({className:'l4v-vertex',iconSize:[18,18]}),
           draggable:true, title:'Move vertex '+(i+1)}).addTo(sketch);
         pin.on('drag', () => { points[i] = pin.getLatLng(); redraw(); });
         pin.on('dragend', () => { if (!editing) report(mode); });

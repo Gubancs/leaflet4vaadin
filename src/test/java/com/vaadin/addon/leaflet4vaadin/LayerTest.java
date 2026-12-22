@@ -46,13 +46,20 @@ class LayerTest {
         var image = new ImageOverlay("./map.svg", bounds);
         image.setOpacity(.7);
         map.addLayers(circle, new CircleMarker(b, 5), line, new Polygon(a,b,c), new Rectangle(bounds),
-                tiles, image, new MarkerClusterGroup(new Marker(a)), new HeatLayer(List.of(a,b), 10),
+                tiles, image,
                 new Polygon(List.of(a,b,c), List.of(List.of(a,b,c))));
+        var cluster = new MarkerClusterGroup(new Marker(a));
+        var heat = new HeatLayer(List.of(a,b), 10);
+        if (LeafletMap.supportsLegacyPlugins()) map.addLayers(cluster, heat);
+        else {
+            assertThrows(UnsupportedOperationException.class, () -> map.addLayer(heat));
+            assertThrows(UnsupportedOperationException.class, () -> map.addLayer(cluster));
+        }
         var specs = JsonParser.parseString(map.getElement().getProperty("mapLayers")).getAsJsonArray();
-        assertEquals(10, specs.size());
+        assertEquals(LeafletMap.supportsLegacyPlugins() ? 10 : 8, specs.size());
         assertEquals("circle", specs.get(0).getAsJsonObject().get("type").getAsString());
         assertEquals("circleMarker", specs.get(1).getAsJsonObject().get("type").getAsString());
-        assertEquals(1, specs.get(9).getAsJsonObject().getAsJsonArray("holes").size());
+        assertEquals(1, specs.get(7).getAsJsonObject().getAsJsonArray("holes").size());
     }
 
     @Test void malformedDataIsRejectedBeforeItEntersTheScene() {

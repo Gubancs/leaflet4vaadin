@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.vaadin</groupId>
     <artifactId>leaflet4vaadin</artifactId>
-    <version>1.0.0</version>
+    <version>${revision}</version>
     <name>Leaflet4Vaadin</name>
     <description>Interactive Leaflet maps, geographic data and events for Vaadin Flow.</description>
     <url>https://github.com/Gubancs/leaflet4vaadin</url>
@@ -16,11 +16,13 @@
         <developerConnection>scm:git:ssh://git@github.com/Gubancs/leaflet4vaadin.git</developerConnection>
     </scm>
     <properties>
+        <revision>1.1.0</revision>
+        <engine>leaflet1</engine>
         <vaadin.version>25.4.0</vaadin.version>
         <servlet.version>6.1.0</servlet.version>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <project.build.outputTimestamp>2026-12-21T00:00:00Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-12-22T00:00:00Z</project.build.outputTimestamp>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -45,7 +47,18 @@
         </dependency>
     </dependencies>
     <build>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <resource><directory>src/${engine}/resources</directory></resource>
+        </resources>
         <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.1</version>
+                <executions><execution>
+                    <id>leaflet-runtime</id><phase>generate-sources</phase><goals><goal>add-source</goal></goals>
+                    <configuration><sources><source>src/${engine}/java</source></sources></configuration>
+                </execution></executions>
+            </plugin>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version>
             </plugin>
@@ -77,6 +90,29 @@
         </plugins>
     </build>
     <profiles>
+        <!-- Resolve the selected revision for consumers even without the producer's profile. -->
+        <profile>
+            <id>consumer-pom</id>
+            <activation><property><name>!skipConsumerPom</name></property></activation>
+            <build><plugins><plugin>
+                <groupId>org.codehaus.mojo</groupId><artifactId>flatten-maven-plugin</artifactId><version>1.8.0</version>
+                <configuration>
+                    <flattenMode>resolveCiFriendliesOnly</flattenMode>
+                    <updatePomFile>true</updatePomFile>
+                </configuration>
+                <executions>
+                    <execution><id>flatten</id><phase>process-resources</phase><goals><goal>flatten</goal></goals></execution>
+                    <execution><id>clean-pom</id><goals><goal>clean</goal></goals></execution>
+                </executions>
+            </plugin></plugins></build>
+        </profile>
+        <profile>
+            <id>leaflet2</id>
+            <properties>
+                <engine>leaflet2</engine>
+                <revision>1.1.0-leaflet2-beta6</revision>
+            </properties>
+        </profile>
         <profile>
             <id>directory</id>
             <build><plugins>

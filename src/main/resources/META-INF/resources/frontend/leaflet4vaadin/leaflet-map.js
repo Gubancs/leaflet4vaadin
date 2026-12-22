@@ -1,11 +1,13 @@
-import L from 'leaflet';
+import { L } from './leaflet-engine.js';
 import { createMapTools } from './map-tools.js';
-import 'leaflet/dist/leaflet.css';
-import 'leaflet.markercluster';
-import 'leaflet.markercluster/dist/MarkerCluster.css';
-import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
-import 'leaflet.heat';
 import './leaflet-map.css';
+
+// Leaflet 2 exports flat ES classes. Use constructors shared by both engines.
+const modern = typeof L.LeafletMap === 'function';
+const MapClass = modern ? L.LeafletMap : L.Map;
+const ScaleControl = modern ? L.ScaleControl : L.Control.Scale;
+const LayersControl = modern ? L.LayersControl : L.Control.Layers;
+const WMSTileLayer = modern ? L.WMSTileLayer : L.TileLayer.WMS;
 
 function text(value) {
   const span = document.createElement('span');
@@ -14,7 +16,7 @@ function text(value) {
 }
 
 function imageIcon({url, width, height, anchorX, anchorY}) {
-  return L.icon({iconUrl: url, iconSize: [width, height], iconAnchor: [anchorX, anchorY], popupAnchor: [0, -anchorY]});
+  return new L.Icon({iconUrl: url, iconSize: [width, height], iconAnchor: [anchorX, anchorY], popupAnchor: [0, -anchorY]});
 }
 
 function attribution(value) {
@@ -25,19 +27,46 @@ function attribution(value) {
 function marker(spec) {
   const pin = text(spec.label);
   pin.style.backgroundColor = spec.color;
-  const icon = spec.icon ? imageIcon(spec.icon) : L.divIcon({
+  const icon = spec.icon ? imageIcon(spec.icon) : new L.DivIcon({
     className: 'l4v-pin', html: pin, iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -18]
   });
-  const result = L.marker(spec.point, {
+  const result = new L.Marker(spec.point, {
+    ...(modern ? {rotation: spec.rotation ?? 0} : {}),
     icon, title: spec.title, alt: spec.title, draggable: spec.draggable, opacity: spec.opacity
   });
-  result.on('add', () => result.getElement()?.setAttribute('aria-label', spec.title));
+  result.on('add', () => {
+    const node = result.getElement();
+    node.setAttribute('aria-label', spec.title);
+    if (!modern && spec.rotation) {
+      // Individual rotation preserves the translation Leaflet writes while dragging.
+      node.style.transformOrigin = (spec.icon ? spec.icon.anchorX + 'px ' + spec.icon.anchorY + 'px' : 'center');
+      node.style.rotate = spec.rotation + 'deg';
+    }
+  });
   return result;
 }
 
 function vectorStyle(s) {
   const {color, weight, opacity, fillColor, fillOpacity, dashArray, interactive, radius} = s;
-  return {color, weight, opacity, fillColor, fillOpacity, dashArray, interactive, radius, bubblingMouseEvents: false};
+  return {color, weight, opacity, fillColor, fillOpacity, dashArray, interactive, radius,
+    [modern ? 'bubblingPointerEvents' : 'bubblingMouseEvents']: false};
+}
+
+function video(spec) {
+  const layer = new L.VideoOverlay(spec.sources, spec.bounds, {
+    autoplay: spec.autoplay, muted: true, loop: spec.loop, playsInline: true,
+    interactive: spec.controls, opacity: spec.opacity
+  });
+  let active;
+  layer.on('add', () => {
+    const media = layer.getElement();
+    media.controls = spec.controls;
+    if (!active && spec.controls) L.DomEvent.disableClickPropagation(media);
+    if (active && spec.autoplay) media.play().catch(() => { media.controls = true; });
+    active = true;
+  });
+  layer.on('remove', () => layer.getElement()?.pause());
+  return layer;
 }
 
 function cluster(spec, children) {
@@ -46,7 +75,7 @@ function cluster(spec, children) {
     options.iconCreateFunction = group => {
       const badge = text(String(group.getChildCount()));
       badge.style.backgroundColor = spec.clusterColor;
-      return L.divIcon({className: 'marker-cluster l4v-cluster', html: badge,
+      return new L.DivIcon({className: 'marker-cluster l4v-cluster', html: badge,
         iconSize: [spec.clusterSize, spec.clusterSize]});
     };
   }
@@ -55,30 +84,80 @@ function cluster(spec, children) {
 
 // Deliberately keep the wire protocol independent of JS constructor names.
 const factories = {
-  marker,
-  circle: s => L.circle(s.point, vectorStyle(s)),
-  circleMarker: s => L.circleMarker(s.point, vectorStyle(s)),
-  polyline: s => L.polyline(s.points, vectorStyle(s)),
-  polygon: s => L.polygon([s.points, ...s.holes], vectorStyle(s)),
-  multiPolygon: s => L.polygon(s.rings.map(ring => [ring]), vectorStyle(s)),
-  wms: s => L.tileLayer.wms(s.url, {
+  marker, video,
+  circle: s => new L.Circle(s.point, vectorStyle(s)),
+  circleMarker: s => new L.CircleMarker(s.point, vectorStyle(s)),
+  multiPolyline: s => new L.Polyline(s.segments, vectorStyle(s)),
+  polyline: s => new L.Polyline(s.points, vectorStyle(s)),
+  polygon: s => new L.Polygon([s.points, ...s.holes], vectorStyle(s)),
+  multiPolygon: s => new L.Polygon(s.rings.map(ring => [ring]), vectorStyle(s)),
+  wms: s => new WMSTileLayer(s.url, {
     layers: s.layers, styles: s.styles, version: s.version, format: s.format,
     transparent: s.transparent, attribution: attribution(s.attribution), opacity: s.opacity
   }),
-  rectangle: s => L.rectangle(s.bounds, vectorStyle(s)),
-  image: s => L.imageOverlay(s.url, s.bounds, {opacity: s.opacity}),
-  tiles: s => L.tileLayer(s.url, {attribution: attribution(s.attribution), opacity: s.opacity}),
-  geojson: s => L.geoJSON(JSON.parse(s.data), {
+  rectangle: s => new L.Rectangle(s.bounds, vectorStyle(s)),
+  image: s => new L.ImageOverlay(s.url, s.bounds, {opacity: s.opacity}),
+  tiles: s => new L.TileLayer(s.url, {attribution: attribution(s.attribution), opacity: s.opacity}),
+  geojson: s => new L.GeoJSON(JSON.parse(s.data), {
     style: () => vectorStyle(s),
-    pointToLayer: (_, point) => s.icon ? L.marker(point, {icon: imageIcon(s.icon)}) : L.circleMarker(point, {...vectorStyle(s), radius: 7})
+    pointToLayer: (_, point) => s.icon ? new L.Marker(point, {icon: imageIcon(s.icon)}) : new L.CircleMarker(point, {...vectorStyle(s), radius: 7})
   }),
   heat: s => L.heatLayer(s.points.map(p => [p.lat, p.lng, 1]), {radius: s.radius}),
-  group: (_, children) => L.featureGroup(children),
+  group: (_, children) => new L.FeatureGroup(children),
   cluster
 };
 
+function legendControl({title, entries}) {
+  const control = new L.Control({position: 'bottomright'});
+  control.onAdd = () => {
+    const box = L.DomUtil.create('section', 'l4v-legend');
+    box.setAttribute('aria-label', title);
+    L.DomUtil.create('strong', '', box).textContent = title;
+    const list = L.DomUtil.create('ul', '', box);
+    for (const {label, color} of entries) {
+      const row = L.DomUtil.create('li', '', list);
+      const swatch = L.DomUtil.create('i', '', row);
+      swatch.setAttribute('aria-hidden', 'true');
+      swatch.style.backgroundColor = color;
+      row.append(text(label));
+    }
+    L.DomEvent.disableClickPropagation(box);
+    L.DomEvent.disableScrollPropagation(box);
+    return box;
+  };
+  return control;
+}
+
+function coordinateControl({decimals}) {
+  const control = new L.Control({position: 'bottomleft'});
+  const move = modern ? 'pointermove' : 'mousemove';
+  const leave = modern ? 'pointerout' : 'mouseout';
+  const box = L.DomUtil.create('div', 'l4v-coordinates');
+  const show = point => {
+    const {lat, lng} = point.wrap();
+    box.textContent = lat.toFixed(decimals) + ', ' + lng.toFixed(decimals);
+  };
+  const centre = () => show(controlMap.getCenter());
+  const pointer = event => show(event.latlng);
+  let controlMap;
+  control.onAdd = map => {
+    controlMap = map;
+    centre();
+    map.on(move, pointer).on('move ' + leave, centre);
+    return box;
+  };
+  control.onRemove = map => map.off(move, pointer).off('move ' + leave, centre);
+  return control;
+}
+
 class LeafletMapElement extends HTMLElement {
   #tools;
+  #legend;
+  #coordinates;
+  #legendControl;
+  #coordinateControl;
+  #activeLegend;
+  #activeCoordinates;
   #options;
   #activeOptions;
   #config;
@@ -104,6 +183,8 @@ class LeafletMapElement extends HTMLElement {
     if (event.key === 'Escape' || event.target.closest?.('[data-l4v-close]')) this.hidePopup();
   };
 
+  set mapLegend(value) { this.#legend = JSON.parse(value); this.#schedule(); }
+  set mapCoordinates(value) { this.#coordinates = JSON.parse(value); this.#schedule(); }
   set mapTools(value) { this.#options = JSON.parse(value); this.#schedule(); }
   set mapConfig(value) { this.#config = JSON.parse(value); this.#schedule(); }
   set mapLabels(value) { this.#labels = JSON.parse(value); this.#labelControls(); }
@@ -113,7 +194,7 @@ class LeafletMapElement extends HTMLElement {
 
   connectedCallback() {
     // Flow can set properties before a lazy-loaded custom element is defined.
-    for (const key of ['mapTools', 'mapConfig', 'mapLabels', 'mapView', 'mapLayers', 'baseTiles']) {
+    for (const key of ['mapLegend', 'mapCoordinates', 'mapTools', 'mapConfig', 'mapLabels', 'mapView', 'mapLayers', 'baseTiles']) {
       if (Object.hasOwn(this, key)) {
         const value = this[key];
         delete this[key];
@@ -142,6 +223,10 @@ class LeafletMapElement extends HTMLElement {
     const host = this.#map?.getContainer();
     this.#tools?.remove();
     this.#tools = this.#activeOptions = undefined;
+    this.#legendControl?.remove();
+    this.#coordinateControl?.remove();
+    this.#legendControl = this.#coordinateControl = undefined;
+    this.#activeLegend = this.#activeCoordinates = undefined;
     this.#map?.remove().off();
     host?.remove();
     this.#map = this.#control = this.#base = undefined;
@@ -180,9 +265,14 @@ class LeafletMapElement extends HTMLElement {
   #initialize() {
     const host = L.DomUtil.create('div', 'l4v-surface', this);
     host.setAttribute('aria-label', this.getAttribute('aria-label') || 'Map');
-    const map = this.#map = L.map(host, this.#config);
-    if (this.#config.scaleControl) L.control.scale({imperial: false}).addTo(map);
-    if (this.#config.layersControl) this.#control = L.control.layers().addTo(map);
+    const config = {...this.#config};
+    if (modern) {
+      if (config.preferCanvas) config.renderer = new L.Canvas();
+      delete config.preferCanvas;
+    }
+    const map = this.#map = new MapClass(host, config);
+    if (this.#config.scaleControl) new ScaleControl({imperial: false}).addTo(map);
+    if (this.#config.layersControl) this.#control = new LayersControl().addTo(map);
     if (this.#config.fullScreenControl && document.fullscreenEnabled) {
       const control = new L.Control({position: 'topright'});
       control.onAdd = () => {
@@ -274,6 +364,19 @@ class LeafletMapElement extends HTMLElement {
     this.#activeScene = this.#scene;
   }
 
+  #syncControls() {
+    if (this.#activeLegend !== this.#legend) {
+      this.#legendControl?.remove();
+      this.#activeLegend = this.#legend;
+      this.#legendControl = this.#legend ? legendControl(this.#legend).addTo(this.#map) : undefined;
+    }
+    if (this.#activeCoordinates !== this.#coordinates) {
+      this.#coordinateControl?.remove();
+      this.#activeCoordinates = this.#coordinates;
+      this.#coordinateControl = this.#coordinates ? coordinateControl(this.#coordinates).addTo(this.#map) : undefined;
+    }
+  }
+
   #render() {
     const map = this.#map;
     if (this.#activeView !== this.#view) {
@@ -290,6 +393,7 @@ class LeafletMapElement extends HTMLElement {
       this.#base?.once('tileerror', () => this.#send('TILE_ERROR', null));
       this.#activeTiles = this.#tiles;
     }
+    this.#syncControls();
     if (this.#scene !== this.#activeScene) this.#syncLayers();
     if (this.#activeOptions !== this.#options) {
       this.#tools?.remove();

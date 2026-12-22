@@ -29,7 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(python3 -c "from xml.etree import ElementTree as E; print(E.parse('pom.xml').findtext('{*}version'))")
+          version=$(python3 -c "from xml.etree import ElementTree as E; print(E.parse('pom.xml').findtext('{*}properties/{*}revision'))")
           gh release create "v$version" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
             --title "Leaflet4Vaadin $version" --notes-file docs/RELEASE.md \
             target/*-directory.zip target/*.jar target/SHA256SUMS

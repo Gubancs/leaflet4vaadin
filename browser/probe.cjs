@@ -1,0 +1,76 @@
+const assert = require('node:assert/strict');
+const {chromium, webkit} = require('playwright');
+
+async function probe(engine, mobile, expected) {
+  const browser = await engine.launch();
+  const page = await browser.newPage(mobile
+    ? {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true}
+    : {viewport: {width: 1050, height: 760}});
+  const errors = [];
+  page.on('pageerror', e => { errors.push(e.message); console.error(e); });
+  page.on('console', m => { if (m.type() === 'error') console.error(m.text()); });
+  page.setDefaultTimeout(15000);
+  try {
+    // Check that the actual runtime matches the one declared by the Java artifact.
+    await page.addInitScript(() => document.addEventListener('leaflet-ready', e => {
+      window.probe = e.detail;
+    }, true));
+    await page.route('**/sample.mp4', r => r.fulfill({status: 204}));
+    await page.goto('http://127.0.0.1:8181/');
+    const status = text => page.locator('#event').filter({hasText:text}).waitFor();
+    await status(expected);
+    assert.equal(await page.evaluate(() => window.probe.leaflet.version), expected);
+    const legacy = expected.startsWith('1.');
+    assert.equal(await page.evaluate(() => !!window.probe.leaflet.markerClusterGroup), legacy);
+    assert.equal(await page.evaluate(() => !!window.probe.leaflet.heatLayer), legacy);
+    const visible = selector => page.locator(selector).first().waitFor();
+    const button = name => page.getByRole('button', {name, exact:true}).click();
+    await visible('.leaflet-control-layers');
+    await visible('.leaflet-control-scale');
+    await visible('.l4v-legend li');
+    assert.equal(await page.locator('.l4v-legend li').textContent(), '<path>');
+    const coordinates = page.locator('.l4v-coordinates');
+    assert.match(await coordinates.textContent(), /^-?0\.000, -?0\.000$/);
+    const path = await page.locator('.leaflet-overlay-pane svg path').first().getAttribute('d');
+    assert.equal(path.match(/M/gi)?.length, 2, 'GPX track must keep its two legs separate');
+    assert.ok(await page.locator('video').evaluate(v => v.controls && v.loop && !v.autoplay && v.muted));
+    const pin = page.locator('.l4v-pin');
+    assert.ok(await pin.evaluate(node => {
+      const css = getComputedStyle(node);
+      return css.rotate === '45deg' || Math.abs(new DOMMatrix(css.transform).b - Math.SQRT1_2) < .001;
+    }), 'marker heading must be visible');
+    await pin.click();
+    await status('Clicked');
+    await page.locator('.leaflet-popup-content').getByText('Centre', {exact:true}).first().waitFor();
+    await page.locator('.leaflet-popup-close-button').click();
+    await button('Line');
+    const surface = page.locator('.l4v-surface');
+    await surface.click({position: {x: 90, y: 170}});
+    await visible('.l4v-vertex');
+    await button('Hide');
+    await coordinates.waitFor({state:'detached'});
+    assert.equal(await page.locator('.l4v-legend').count(), 0);
+    await button('Show');
+    await coordinates.waitFor();
+    assert.equal(await page.locator('.l4v-legend').count(), 1);
+    await surface.click({position: {x: 190, y: 150}});
+    if (!mobile) assert.doesNotMatch(await coordinates.textContent(), /^-?0\.000, -?0\.000$/);
+    await button('Finish');
+    await status('Drawn');
+    if (legacy) {
+      await button('Toolbar');
+      await visible('.leaflet-draw-toolbar');
+    }
+    assert.deepEqual(errors, []);
+    console.log(expected, engine.name(), 'OK');
+  } catch (error) {
+    console.error((await page.locator('body').innerText()).slice(0, 500));
+    throw error;
+  } finally {
+    await browser.close();
+  }
+}
+
+(async () => {
+  for (const engine of [chromium, webkit]) await probe(engine, engine === webkit, process.argv[2]);
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,12 +1,16 @@
 package com.vaadin.addon.leaflet4vaadin;
 
 import com.google.gson.Gson;
+import com.vaadin.addon.leaflet4vaadin.control.CoordinateControl;
+import com.vaadin.addon.leaflet4vaadin.control.Legend;
 import com.vaadin.addon.leaflet4vaadin.i18n.LeafletI18n;
 import com.vaadin.addon.leaflet4vaadin.layer.Layer;
 import com.vaadin.addon.leaflet4vaadin.layer.map.options.DefaultMapOptions;
 import com.vaadin.addon.leaflet4vaadin.layer.map.options.MapOptions;
 import com.vaadin.addon.leaflet4vaadin.layer.raster.TileLayer;
 import com.vaadin.addon.leaflet4vaadin.layer.ui.marker.Marker;
+import com.vaadin.addon.leaflet4vaadin.plugins.heatmap.HeatLayer;
+import com.vaadin.addon.leaflet4vaadin.plugins.markercluster.MarkerClusterGroup;
 import com.vaadin.addon.leaflet4vaadin.types.LatLng;
 import com.vaadin.addon.leaflet4vaadin.types.LatLngBounds;
 import com.vaadin.flow.component.ClientCallable;
@@ -28,12 +32,9 @@ import java.util.Objects;
 
 /** Flow component backed by an independent Leaflet instance for each element. */
 @Tag("leaflet-map")
-@NpmPackage(value = "leaflet", version = "1.9.4")
-@NpmPackage(value = "leaflet.markercluster", version = "1.5.3")
-@NpmPackage(value = "leaflet-draw", version = "1.0.4")
-@NpmPackage(value = "leaflet.heat", version = "0.2.0")
+@NpmPackage(value = "leaflet", version = LeafletRuntime.VERSION)
 @JsModule("./leaflet4vaadin/leaflet-map.js")
-public final class LeafletMap extends Component implements HasSize, HasStyle {
+public final class LeafletMap extends LeafletRuntime implements HasSize, HasStyle {
     private static final Gson JSON = new Gson();
     private final int minZoom;
     private final int maxZoom;
@@ -52,6 +53,18 @@ public final class LeafletMap extends Component implements HasSize, HasStyle {
     private final Map<String, ComponentEventListener<MapEvent>> actions = new LinkedHashMap<>();
     private final Map<String, String> actionNames = new LinkedHashMap<>();
     private LeafletI18n labels;
+
+    /** Leaflet npm version selected when building the add-on. */
+    public static String leafletVersion() { return LeafletRuntime.VERSION; }
+
+    /** Whether MarkerCluster, Leaflet.heat and the external Leaflet.draw toolbar are available. */
+    public static boolean supportsLegacyPlugins() { return LeafletRuntime.PLUGINS; }
+
+    /** Pass null to remove the legend. Does not reset an active drawing. */
+    public void setLegend(Legend legend) { property("mapLegend", legend); }
+
+    /** Pointer updates stay in the browser. Pass null to remove the control. */
+    public void setCoordinateControl(CoordinateControl control) { property("mapCoordinates", control); }
 
     public LeafletMap() { this(new DefaultMapOptions()); }
 
@@ -117,6 +130,10 @@ public final class LeafletMap extends Component implements HasSize, HasStyle {
     }
 
     private void collect(Layer layer, Map<String, Layer> pending) {
+        if (!supportsLegacyPlugins() && (layer instanceof HeatLayer
+                || layer instanceof MarkerClusterGroup)) {
+            throw new UnsupportedOperationException(layer.getClass().getSimpleName() + " requires Leaflet 1.9.4");
+        }
         if (index.containsKey(layer.getUuid()) || pending.put(layer.getUuid(), layer) != null) {
             throw new IllegalArgumentException("A layer can occur only once in a map");
         }
@@ -251,6 +268,9 @@ public final class LeafletMap extends Component implements HasSize, HasStyle {
 
     /** Use the lazy-loaded Leaflet.draw editor for a line, polygon or rectangle. */
     public void setLeafletDrawEnabled(boolean enabled) {
+        if (enabled && !supportsLegacyPlugins()) {
+            throw new UnsupportedOperationException("Leaflet.draw requires Leaflet 1.9.4. Use setDrawingEnabled(true).");
+        }
         drawToolbar = enabled;
         drawingEnabled = enabled;
         syncTools();

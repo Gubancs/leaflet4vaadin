@@ -1,6 +1,7 @@
 package com.vaadin.addon.leaflet4vaadin.layer;
 
 import com.vaadin.addon.leaflet4vaadin.LeafletMap;
+import com.vaadin.addon.leaflet4vaadin.types.CssColor;
 import com.vaadin.addon.leaflet4vaadin.types.LatLng;
 import java.io.Serializable;
 import java.util.List;
@@ -57,9 +58,6 @@ public abstract class Layer implements Serializable {
     }
 
     protected static String color(String value) {
-        if (!value.matches("#(?:[a-fA-F0-9]{3}|[a-fA-F0-9]{6}|[a-fA-F0-9]{8})|[a-zA-Z]{1,24}")) {
-            throw new IllegalArgumentException("Use a named CSS color or hex value");
-        }
-        return value;
+        return CssColor.validate(value);
     }
 }

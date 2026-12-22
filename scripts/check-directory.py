@@ -6,7 +6,7 @@ from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
 pom = ElementTree.parse(root / 'pom.xml')
-version = pom.findtext('{*}version')
+version = pom.findtext('{*}properties/{*}revision')
 artifact = pom.findtext('{*}artifactId')
 base = f'{artifact}-{version}'
 if 'SNAPSHOT' in version:
@@ -30,6 +30,7 @@ with ZipFile(root / 'target' / f'{base}-directory.zip') as archive:
                 raise ValueError(f'Missing nested JAR manifest entry {entry}')
         for path in ['com/vaadin/addon/leaflet4vaadin/LeafletMap.class',
                      'META-INF/resources/frontend/leaflet4vaadin/leaflet-map.js',
+                     'META-INF/resources/frontend/leaflet4vaadin/leaflet-engine.js',
                      'META-INF/resources/frontend/leaflet4vaadin/draw-toolbar.js',
                      'META-INF/resources/frontend/leaflet4vaadin/map-tools.js',
                      'META-INF/resources/frontend/leaflet4vaadin/leaflet-map.css',

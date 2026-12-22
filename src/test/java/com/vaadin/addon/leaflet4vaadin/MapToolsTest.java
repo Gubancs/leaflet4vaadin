@@ -72,6 +72,12 @@ class MapToolsTest {
     @Test void leafletDrawSharesTheDrawingContract() {
         var received = new AtomicReference<Drawing>();
         map.onDrawing(event -> received.set(event.getDrawing()));
+        if (!LeafletMap.supportsLegacyPlugins()) {
+            assertThrows(UnsupportedOperationException.class, () -> map.setLeafletDrawEnabled(true));
+            assertNull(map.getElement().getProperty("mapTools"));
+            map.setLeafletDrawEnabled(false);
+            return;
+        }
         map.setLeafletDrawEnabled(true);
         assertTrue(map.getElement().getProperty("mapTools").contains("\"toolbar\":true"));
         map.reportDrawing("POLYGON", "[[0,0],[1,0],[1,1],[0,1]]", 1);

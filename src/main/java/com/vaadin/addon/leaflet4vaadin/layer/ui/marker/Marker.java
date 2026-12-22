@@ -13,7 +13,16 @@ public final class Marker extends Layer {
     private boolean draggable;
     private double opacity = 1;
 
+    private double rotation;
     private Icon icon;
+
+    /** Clockwise heading in degrees about the marker anchor. */
+    public void setRotation(double degrees) {
+        if (!Double.isFinite(degrees)) throw new IllegalArgumentException("Invalid heading");
+        rotation = (degrees % 360 + 360) % 360;
+    }
+
+    public double getRotation() { return rotation; }
 
     public void setIcon(Icon icon) { this.icon = icon; }
 

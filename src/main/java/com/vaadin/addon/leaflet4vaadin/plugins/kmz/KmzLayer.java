@@ -1,24 +1,19 @@
 package com.vaadin.addon.leaflet4vaadin.plugins.kmz;
 
+import com.vaadin.addon.leaflet4vaadin.internal.MapXml;
 import com.vaadin.addon.leaflet4vaadin.layer.Layer;
 import com.vaadin.addon.leaflet4vaadin.layer.groups.LayerGroup;
 import com.vaadin.addon.leaflet4vaadin.layer.ui.marker.Marker;
 import com.vaadin.addon.leaflet4vaadin.layer.vectors.Polygon;
 import com.vaadin.addon.leaflet4vaadin.layer.vectors.Polyline;
 import com.vaadin.addon.leaflet4vaadin.types.LatLng;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.zip.ZipInputStream;
-import javax.xml.XMLConstants;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
 import org.w3c.dom.Element;
-import org.xml.sax.SAXException;
-import org.xml.sax.helpers.DefaultHandler;
 
 /**
  * Reads placemark names, points, lines and polygons from the first KML in a KMZ.
@@ -49,17 +44,9 @@ public final class KmzLayer extends LayerGroup {
 
     private static Layer[] parse(byte[] kml) throws IOException {
         try {
-            var factory = DocumentBuilderFactory.newNSInstance();
-            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-            factory.setAttribute("jdk.xml.maxElementDepth", "48");
-            var builder = factory.newDocumentBuilder();
-            builder.setErrorHandler(new DefaultHandler());
-            var document = builder.parse(new ByteArrayInputStream(kml));
+            var root = MapXml.root(kml);
             var layers = new ArrayList<Layer>();
-            for (var place : elements(document.getDocumentElement(), "Placemark")) {
+            for (var place : elements(root, "Placemark")) {
                 var names = elements(place, "name");
                 String name = names.isEmpty() ? "" : names.get(0).getTextContent().strip();
                 for (var point : elements(place, "Point")) {
@@ -78,7 +65,7 @@ public final class KmzLayer extends LayerGroup {
             }
             if (layers.isEmpty()) throw new IOException("No supported placemark geometry");
             return layers.toArray(Layer[]::new);
-        } catch (ParserConfigurationException | SAXException | IllegalArgumentException | IndexOutOfBoundsException e) {
+        } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
             throw new IOException("Invalid KML", e);
         }
     }

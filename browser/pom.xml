@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.gaborkokeny</groupId>
+    <artifactId>leaflet4vaadin-probe</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>Flow browser fixture</name>
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
+        <vaadin.version>25.4.0</vaadin.version>
+        <spring-boot.version>4.2.1</spring-boot.version>
+        <leaflet4vaadin.version>1.1.0</leaflet4vaadin.version>
+    </properties>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.vaadin</groupId><artifactId>vaadin-bom</artifactId>
+                <version>${vaadin.version}</version><type>pom</type><scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId><artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version><type>pom</type><scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>com.vaadin</groupId><artifactId>leaflet4vaadin</artifactId><version>${leaflet4vaadin.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.vaadin</groupId><artifactId>vaadin-spring-boot-starter</artifactId>
+        </dependency>
+    </dependencies>
+    <build>
+        <finalName>leaflet4vaadin-probe</finalName>
+        <plugins>
+            <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version>
+                <configuration><parameters>true</parameters></configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring-boot.version}</version>
+                <executions><execution><goals><goal>repackage</goal></goals></execution></executions>
+            </plugin>
+        </plugins>
+    </build>
+    <profiles>
+        <profile>
+            <id>production</id>
+            <build><plugins><plugin>
+                <groupId>com.vaadin</groupId><artifactId>vaadin-maven-plugin</artifactId>
+                <version>${vaadin.version}</version>
+                <executions><execution>
+                    <phase>prepare-package</phase>
+                    <goals><goal>prepare-frontend</goal><goal>build-frontend</goal></goals>
+                </execution></executions>
+            </plugin></plugins></build>
+        </profile>
+    </profiles>
+</project>
