@@ -33,3 +33,37 @@ jobs:
           gh release create "v$version" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
             --title "Leaflet4Vaadin $version" --notes-file docs/RELEASE.md \
             target/*-directory.zip target/*.jar target/SHA256SUMS
+  leaflet2-preview:
+    if: github.ref == 'refs/heads/feature/1.1-leaflet2' && github.repository == 'Gubancs/leaflet4vaadin'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the selected public revision
+        run: |
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Build the Leaflet 2 distribution and verify its Maven coordinates
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash scripts/verify.sh -Pleaflet2
+          python3 scripts/check-directory.py --leaflet2 --release
+          version=$(python3 -c "from xml.etree import ElementTree as E; print(E.parse('.flattened-pom.xml').findtext('{*}version'))")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          grep -Fq "<version>$version</version>" docs/BETA.md
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          cp .flattened-pom.xml "target/leaflet4vaadin-$version.pom"
+          cd target
+          sha256sum *-directory.zip *.jar *.pom | tee SHA256SUMS
+      - name: Stage a prerelease without changing the stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --draft --prerelease --latest=false --title "Leaflet4Vaadin $VERSION · Leaflet 2.0.0-beta.6" \
+            --notes-file docs/BETA.md target/*-directory.zip target/*.jar target/*.pom target/SHA256SUMS

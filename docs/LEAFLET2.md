@@ -5,23 +5,23 @@ Both 1.1 builds expose the same Java types. A build contains one engine adapter 
 | | Default | Experimental |
 | --- | --- | --- |
 | Maven build in the add-on checkout | `mvn clean install` | `mvn clean install -Pleaflet2` |
-| Version in your application's dependency | `1.1.0` | `1.1.0-leaflet2-beta6` |
+| Version in your application's dependency | `1.1.0` | `1.1.0-beta.1` |
 | Leaflet package | 1.9.4 | [2.0.0-beta.6](https://github.com/Leaflet/Leaflet/releases/tag/v2.0.0-beta.6) |
 | GPX, segmented paths, video, headings, legend and coordinates | Yes | Yes |
 | Built-in drawing, marker search and context actions | Yes | Yes |
 | MarkerCluster, Leaflet.heat, external Leaflet.draw toolbar | Yes | Unavailable |
 
-Both 1.1 artifacts are built from source during the preview. Maven installs them side by side. Keep your existing Vaadin BOM. For the experimental build, use this dependency after installing it locally.
+The [1.1.0-beta.1 release](https://github.com/Gubancs/leaflet4vaadin/releases/tag/v1.1.0-beta.1) includes the beta JAR and Maven POM. Keep your existing Vaadin BOM. Add the [Vaadin add-ons repository](../README.md#try-it-locally) or install the beta locally from the tag with `mvn clean install -Pleaflet2`. Select the beta in your application's POM.
 
 ```xml
 <dependency>
   <groupId>com.vaadin</groupId>
   <artifactId>leaflet4vaadin</artifactId>
-  <version>1.1.0-leaflet2-beta6</version>
+  <version>1.1.0-beta.1</version>
 </dependency>
 ```
 
-Rebuild the application's production frontend when changing versions. Remove direct pins to other versions of Leaflet in your application's npm configuration. Check the installed version with `npm ls leaflet`. To switch back, use the default artifact and rebuild the frontend again. The Directory package uses 1.9.4.
+Rebuild the application's production frontend when changing versions. Remove direct pins to other versions of Leaflet in your application's npm configuration. Check the installed version with `npm ls leaflet`. To switch back, pin the stable add-on version `1.0.0` and rebuild the frontend. Remove calls to the new 1.1 APIs first, or build the default 1.1 artifact locally to keep those APIs with Leaflet 1.9.4.
 
 ## Existing applications
 
@@ -45,7 +45,7 @@ Use JDK 21, Maven 3.9+ and Node.js 26. Install the selected add-on first. The fo
 
 ```sh
 mvn clean install -Pleaflet2
-mvn -f browser/pom.xml clean package -Pproduction -Dleaflet4vaadin.version=1.1.0-leaflet2-beta6
+mvn -f browser/pom.xml clean package -Pproduction -Dleaflet4vaadin.version=1.1.0-beta.1
 java -jar browser/target/leaflet4vaadin-probe.jar --server.address=127.0.0.1 --server.port=8181
 ```
 

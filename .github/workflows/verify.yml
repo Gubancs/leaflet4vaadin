@@ -30,13 +30,18 @@ jobs:
           echo "$jdk/bin" >> "$GITHUB_PATH"
       - name: Check frontend syntax
         run: |
-          for file in src/main/resources/META-INF/resources/frontend/leaflet4vaadin/*.js; do
+          for file in src/*/resources/META-INF/resources/frontend/leaflet4vaadin/*.js; do
             node --input-type=module --check < "$file"
           done
       - name: Test and package
         run: bash scripts/verify.sh -Dvaadin.version=${{ matrix.vaadin }} -Dservlet.version=${{ matrix.servlet }}
       - name: Validate Directory archive
-        run: python3 scripts/check-directory.py
-      - name: Report coverage
+        run: python3 scripts/check-directory.py --release
+      - name: Report default coverage
         run: |
           awk -F, 'NR>1 {bm+=$6;bc+=$7;lm+=$8;lc+=$9} END {printf "Java lines %d/%d and branches %d/%d\n",lc,lc+lm,bc,bc+bm}' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+      - name: Test and validate the Leaflet 2 beta package
+        run: |
+          bash scripts/verify.sh -Pleaflet2 -Dvaadin.version=${{ matrix.vaadin }} -Dservlet.version=${{ matrix.servlet }}
+          python3 scripts/check-directory.py --leaflet2 --release
+          awk -F, 'NR>1 {bm+=$6;bc+=$7;lm+=$8;lc+=$9} END {printf "Leaflet 2 Java lines %d/%d and branches %d/%d\n",lc,lc+lm,bc,bc+bm}' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"

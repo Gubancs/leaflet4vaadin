@@ -33,9 +33,11 @@ Each map includes a short snippet and a complete Java view you can copy or downl
 
 > [**1.0.0**](https://github.com/Gubancs/leaflet4vaadin/releases/tag/v1.0.0) · The Java API has breaking changes. Follow the [0.5 migration steps](docs/MIGRATION.md) and check the [Directory listing](https://vaadin.com/directory/component/leaflet4vaadin) for published artifacts.
 
-## 1.1 preview
+## 1.1 beta for Leaflet 2
 
-The [published 1.0.0 release](#try-it-locally) remains available. Build this branch with `mvn clean install` and select `1.1.0` in your application to try the new APIs. For the experimental Leaflet 2.0.0-beta.6 build, see [choosing an engine](docs/LEAFLET2.md).
+[**1.1.0-beta.1**](https://github.com/Gubancs/leaflet4vaadin/releases/tag/v1.1.0-beta.1) targets **Leaflet 2.0.0-beta.6**. Pin `com.vaadin:leaflet4vaadin:1.1.0-beta.1` in your application and rebuild its frontend. For a source build, run `mvn clean install -Pleaflet2`. See [choosing an engine](docs/LEAFLET2.md) for a complete example.
+
+The [stable 1.0.0 release](#try-it-locally) uses Leaflet 1.9.4. Keep that version if you need MarkerCluster, Leaflet.heat or Leaflet.draw. The beta includes the built-in drawing editor, local search and context actions. To use the 1.1 APIs with the older engine, build this branch locally with `mvn clean install`.
 
 ### Plot a recorded trip
 

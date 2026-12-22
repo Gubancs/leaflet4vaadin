@@ -110,7 +110,7 @@
             <id>leaflet2</id>
             <properties>
                 <engine>leaflet2</engine>
-                <revision>1.1.0-leaflet2-beta6</revision>
+                <revision>1.1.0-beta.1</revision>
             </properties>
         </profile>
         <profile>
